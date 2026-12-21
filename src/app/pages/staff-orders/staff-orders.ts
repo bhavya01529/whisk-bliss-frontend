@@ -38,36 +38,48 @@ export class StaffOrdersPage implements OnInit {
   }
 
   // GET ALL ORDERS
-  loadOrders(): void {
+loadOrders(): void {
 
-    this.loading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+  this.loading = true;
+  this.errorMessage = '';
+  this.successMessage = '';
 
-    this.ordersService.getOrders().subscribe({
+  this.ordersService.getOrders().subscribe({
 
-      next: (response: OrderResponse[]) => {
+    next: (response: OrderResponse[]) => {
 
-        this.orders = response;
+      this.orders = response;
 
-        response.forEach(order => {
-          this.draftStatuses[order.id] = order.status;
-          this.draftNotes[order.id] = order.notes ?? '';
-        });
+      response.forEach(order => {
+        this.draftStatuses[order.id] = order.status;
+        this.draftNotes[order.id] = order.notes ?? '';
+      });
 
-        this.loading = false;
-      },
+      this.loading = false;
+    },
 
-      error: (error: unknown) => {
+    error: (error: any) => {
 
-        console.error('GET Orders Error:', error);
+      console.error('GET Orders Error:', error);
 
-        this.errorMessage = 'Unable to load orders. Please try again.';
-        this.loading = false;
+      if (error.status === 401) {
+        this.errorMessage =
+          'Orders API rejected your staff token. Please check the API authentication configuration.';
+
+      } else if (error.status === 403) {
+        this.errorMessage =
+          'You do not have permission to access orders.';
+
+      } else {
+        this.errorMessage =
+          'Unable to load orders. Please try again.';
       }
 
-    });
-  }
+      this.loading = false;
+    }
+
+  });
+}
 
   // PUT UPDATE ORDER
   updateOrder(order: OrderResponse): void {
