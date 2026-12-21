@@ -1,0 +1,83 @@
+<main class="categories-page">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">WHISK & BLISS · STAFF</p>
+      <h1>Categories</h1>
+    </div>
+    <nav class="topbar-actions">
+      <a class="secondary-button" routerLink="/staff/menu">Back to menu</a>
+      <button type="button" class="primary-button" (click)="startCreate()">
+        Add category
+      </button>
+    </nav>
+  </header>
+
+  @if (successMessage()) {
+    <p class="success-message" role="status">{{ successMessage() }}</p>
+  }
+  @if (errorMessage()) {
+    <p class="error-message" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (formOpen()) {
+    <form class="category-form" [formGroup]="form" (ngSubmit)="save()">
+      <h2>{{ editingId() === null ? 'Create category' : 'Update category' }}</h2>
+
+      <label>
+        Category name
+        <input type="text" maxlength="100" formControlName="name" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="field-error">Enter a name between 2 and 100 characters.</span>
+        }
+      </label>
+
+      <label>
+        Description (optional)
+        <textarea rows="3" maxlength="500" formControlName="description"></textarea>
+      </label>
+
+      <label>
+        Display order
+        <input type="number" min="0" max="10000" formControlName="sortOrder" />
+      </label>
+
+      <label class="checkbox-label">
+        <input type="checkbox" formControlName="isActive" /> Active (available in menu item dropdown)
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="primary-button" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : editingId() === null ? 'Create category' : 'Save changes' }}
+        </button>
+        <button type="button" class="secondary-button" (click)="cancelEdit()" [disabled]="saving()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p>Loading categories…</p>
+  } @else if (categories().length === 0) {
+    <p>No categories found. Add a category to use it in the menu item form.</p>
+  } @else {
+    <section class="category-list" aria-label="Category list">
+      @for (category of categories(); track category.id) {
+        <article class="category-card">
+          <div>
+            <p class="sort-order">Order {{ category.sortOrder }} · ID {{ category.id }}</p>
+            <h2>{{ category.name }}</h2>
+            <p class="description">{{ category.description || 'No description' }}</p>
+            <p class="status">{{ category.isActive ? 'Active' : 'Inactive' }}</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="secondary-button" (click)="startEdit(category)">Edit</button>
+            <button type="button" class="delete-button" [disabled]="deletingId() === category.id" (click)="deleteCategory(category)">
+              {{ deletingId() === category.id ? 'Deleting…' : 'Delete' }}
+            </button>
+          </div>
+        </article>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,167 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f7f2e9;
+  color: #30231d;
+  font-family: Arial, sans-serif;
+}
+
+.categories-page {
+  width: min(1000px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0;
+}
+
+.topbar,
+.topbar-actions,
+.form-actions,
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.topbar-actions,
+.form-actions,
+.item-actions {
+  flex-wrap: wrap;
+}
+
+.eyebrow,
+.sort-order {
+  color: #8b5e3c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+.primary-button,
+.secondary-button,
+.delete-button {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1px solid #563b2e;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #563b2e;
+  color: white;
+}
+
+.secondary-button {
+  background: transparent;
+  color: #563b2e;
+}
+
+.delete-button {
+  border-color: #a12622;
+  background: #fff;
+  color: #a12622;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.category-form {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 24px;
+  border: 1px solid #e5d8c9;
+  border-radius: 14px;
+  background: #fffdf9;
+}
+
+.category-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.category-form input:not([type='checkbox']),
+.category-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cfc2b4;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.category-form input:focus,
+.category-form textarea:focus {
+  outline: 3px solid #d7b99a;
+  border-color: #8b5e3c;
+}
+
+.category-form .checkbox-label {
+  display: flex;
+  align-items: center;
+}
+
+.category-list {
+  display: grid;
+  gap: 14px;
+}
+
+.category-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid #e5d8c9;
+  border-radius: 14px;
+  background: #fffdf9;
+}
+
+.sort-order,
+.description,
+.status {
+  margin-bottom: 8px;
+}
+
+.description {
+  color: #74675f;
+}
+
+.status {
+  color: #8b5e3c;
+}
+
+.field-error,
+.error-message {
+  color: #a12622;
+}
+
+.success-message {
+  color: #276738;
+}
+
+@media (max-width: 600px) {
+  .topbar,
+  .category-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

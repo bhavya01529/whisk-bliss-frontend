@@ -1,0 +1,368 @@
+<!-- <div class="orders-page">
+  <div class="header-row">
+    <div>
+      <h2>Manage Orders</h2>
+      <p class="subtitle">Pending orders waiting for review: <strong>{{ pendingCount() }}</strong></p>
+    </div>
+
+    <div class="filter-group">
+      <button type="button" [class.active]="selectedFilter() === 'All'" (click)="loadOrders('All')">All</button>
+      <button type="button" [class.active]="selectedFilter() === 'Pending'" (click)="loadOrders('Pending')">Pending</button>
+      <button type="button" [class.active]="selectedFilter() === 'Confirmed'" (click)="loadOrders('Confirmed')">Confirmed</button>
+      <button type="button" [class.active]="selectedFilter() === 'Cancelled'" (click)="loadOrders('Cancelled')">Cancelled</button>
+      <button type="button" class="btn-refresh" (click)="loadOrders()">Refresh</button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+  @if (successMessage()) {
+    <div class="alert alert-success">{{ successMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="info-text">Loading orders...</p>
+  } @else if (orders().length === 0) {
+    <p class="info-text">No orders found.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer &amp; Address</th>
+            <th>Items Ordered</th>
+            <th>Price (incl. 18% GST)</th>
+            <th>Current Status</th>
+            <th>Update (PUT) &amp; Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr>
+              <td>
+                <strong>{{ order.orderNumber }}</strong>
+                <div class="meta">{{ order.fulfillmentType }}</div>
+                <div class="meta">{{ order.createdAt | date:'short' }}</div>
+              </td>
+
+              <td>
+                <div><strong>{{ order.customerName }}</strong></div>
+                <div class="meta">{{ order.address }}</div>
+              </td>
+
+              <td>
+                <ul class="item-list">
+                  @for (item of order.items; track item.id) {
+                    <li>
+                      <span>{{ item.quantity }}x {{ item.itemName }}</span>
+                      <span>₹{{ item.lineTotal | number:'1.2-2' }}</span>
+                      @if (item.options.length > 0) {
+                        <div class="item-opts">
+                          @for (opt of item.options; track opt.id) {
+                            <small>{{ opt.optionName }}: {{ opt.choiceName }} (+₹{{ opt.additionalPrice }})</small>
+                          }
+                        </div>
+                      }
+                      @if (item.specialInstructions) {
+                        <div class="item-note"><small>Note: {{ item.specialInstructions }}</small></div>
+                      }
+                    </li>
+                  }
+                </ul>
+              </td>
+
+              <td>
+                <div class="price-line">Subtotal: ₹{{ order.subtotal | number:'1.2-2' }}</div>
+                <div class="price-line">GST (18%): ₹{{ order.tax | number:'1.2-2' }}</div>
+                <div class="price-total">Total: ₹{{ order.total | number:'1.2-2' }}</div>
+              </td>
+
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-pending]="order.status === 'Pending'"
+                  [class.badge-confirmed]="order.status === 'Confirmed'"
+                  [class.badge-cancelled]="order.status === 'Cancelled'">
+                  {{ order.status }}
+                </span>
+                @if (order.notes) {
+                  <div class="meta">Notes: {{ order.notes }}</div>
+                }
+              </td>
+
+              <td>
+                <div class="actions-box">
+                  <select [(ngModel)]="draftStatuses[order.id]" [disabled]="busyOrderId() === order.id">
+                    <option value="Pending">Pending</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+
+                  <input
+                    type="text"
+                    [(ngModel)]="draftNotes[order.id]"
+                    placeholder="Staff note..."
+                    [disabled]="busyOrderId() === order.id" />
+
+                  <div class="btn-row">
+                    <button
+                      type="button"
+                      class="btn-put"
+                      [disabled]="busyOrderId() === order.id"
+                      (click)="updateStatus(order)">
+                      Update
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn-delete"
+                      [disabled]="busyOrderId() === order.id"
+                      (click)="deleteOrder(order)">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div> -->
+
+
+<div class="orders-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+
+    <div>
+      <h2>Manage Orders</h2>
+      <p>View and manage customer orders</p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="loadOrders()"
+      [disabled]="loading">
+
+      <span>↻</span> Refresh
+
+    </button>
+
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  @if (errorMessage) {
+    <div class="alert error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- SUCCESS MESSAGE -->
+  @if (successMessage) {
+    <div class="alert success">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- LOADING -->
+  @if (loading) {
+
+    <div class="empty-message">
+      Loading orders...
+    </div>
+
+  }
+
+  <!-- NO ORDERS -->
+  @else if (orders.length === 0) {
+
+    <div class="empty-message">
+      No orders found.
+    </div>
+
+  }
+
+  <!-- ORDER LIST -->
+  @else {
+
+    <div class="orders-container">
+
+      @for (order of orders; track order.id) {
+
+        <div class="order-card">
+
+          <!-- ORDER HEADER -->
+          <div class="order-header">
+
+            <div>
+              <h3>{{ order.orderNumber }}</h3>
+
+              <small>
+                {{ order.createdAt | date:'medium' }}
+              </small>
+            </div>
+
+            <span
+              class="status-badge"
+              [class.pending]="order.status === 'Pending'"
+              [class.confirmed]="order.status === 'Confirmed'"
+              [class.cancelled]="order.status === 'Cancelled'">
+
+              {{ order.status }}
+
+            </span>
+
+          </div>
+
+          <!-- CUSTOMER DETAILS -->
+          <div class="customer-details">
+
+            <h4>Customer Details</h4>
+
+            <p>
+              <strong>Name:</strong>
+              {{ order.customerName }}
+            </p>
+
+            <p>
+              <strong>Address:</strong>
+              {{ order.address }}
+            </p>
+
+            <p>
+              <strong>Order Type:</strong>
+              {{ order.fulfillmentType }}
+            </p>
+
+            @if (order.deliveryInstructions) {
+              <p>
+                <strong>Instructions:</strong>
+                {{ order.deliveryInstructions }}
+              </p>
+            }
+
+          </div>
+
+          <!-- ORDER ITEMS -->
+          <div class="order-items">
+
+            <h4>Ordered Items</h4>
+
+            @for (item of order.items; track item.id) {
+
+              <div class="item-row">
+
+                <span>
+                  {{ item.quantity }} × {{ item.itemName }}
+                </span>
+
+                <strong>
+                  ₹{{ item.lineTotal | number:'1.2-2' }}
+                </strong>
+
+              </div>
+
+              @for (option of item.options; track option.id) {
+
+                <small class="option-text">
+                  {{ option.optionName }}:
+                  {{ option.choiceName }}
+                  (+₹{{ option.additionalPrice }})
+                </small>
+
+              }
+
+              @if (item.specialInstructions) {
+                <small class="option-text">
+                  Note: {{ item.specialInstructions }}
+                </small>
+              }
+
+            }
+
+          </div>
+
+          <!-- PRICE DETAILS -->
+          <div class="price-details">
+
+            <div>
+              <span>Subtotal</span>
+              <span>₹{{ order.subtotal | number:'1.2-2' }}</span>
+            </div>
+
+            <div>
+              <span>GST</span>
+              <span>₹{{ order.tax | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="total">
+              <strong>Total</strong>
+              <strong>
+                ₹{{ order.total | number:'1.2-2' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <!-- UPDATE ORDER -->
+          <div class="update-section">
+
+            <h4>Update Order</h4>
+
+            <label>Status</label>
+
+            <select [(ngModel)]="draftStatuses[order.id]">
+
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Cancelled">Cancelled</option>
+
+            </select>
+
+            <label>Staff Notes</label>
+
+            <textarea
+              [(ngModel)]="draftNotes[order.id]"
+              placeholder="Enter staff notes">
+            </textarea>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="update-btn"
+                (click)="updateOrder(order)">
+
+                Update Order
+
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="deleteOrder(order)">
+
+                Delete Order
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>

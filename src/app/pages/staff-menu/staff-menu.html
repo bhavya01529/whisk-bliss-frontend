@@ -1,0 +1,137 @@
+<main class="menu-page">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">WHISK & BLISS · STAFF</p>
+      <h1>Menu items</h1>
+    </div>
+
+    <div class="topbar-actions">
+     //// <a class="secondary-button" routerLink="/staff/categories">Manage categories</a>
+      <button type="button" routerLink="/staff/orders">
+         Manage Orders
+      </button>
+      <button type="button" class="primary-button" (click)="startCreate()">
+        Add menu item
+      </button>
+      <!-- <button type="button" class="primary-button" routerLink="/staff/orders">
+        Manage orders
+      </button> -->
+      <button type="button" class="logout-button" (click)="logout()">
+        Sign out
+      </button>
+    </div>
+  </header>
+
+  @if (successMessage()) {
+    <p class="success-message" role="status">{{ successMessage() }}</p>
+  }
+  @if (errorMessage()) {
+    <p class="error-message" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (formOpen()) {
+    <form class="item-form" [formGroup]="form" (ngSubmit)="save()">
+      <h2>{{ editingId() === null ? 'Create menu item' : 'Update menu item' }}</h2>
+
+      <div class="form-grid">
+        <label>
+          Category
+          <select formControlName="categoryId" [disabled]="categoriesLoading()">
+            <option [ngValue]="0" disabled>
+              {{ categoriesLoading() ? 'Loading categories…' : 'Choose a category' }}
+            </option>
+            @for (category of categories(); track category.id) {
+              <option [ngValue]="category.id">{{ category.name }}</option>
+            }
+          </select>
+          @if (!categoriesLoading() && categories().length === 0) {
+            <small>No active categories found. Create a category first.</small>
+          }
+          @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+            <span class="field-error">Choose a category.</span>
+          }
+        </label>
+
+        <label>
+          Item name
+          <input type="text" maxlength="120" formControlName="name" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Name is required and must be at least 2 characters.</span>
+          }
+        </label>
+
+        <label>
+          Price (₹)
+          <input type="number" min="0.01" step="0.01" formControlName="basePrice" />
+          @if (form.controls.basePrice.touched && form.controls.basePrice.invalid) {
+            <span class="field-error">Enter a price greater than zero.</span>
+          }
+        </label>
+
+        <label>
+          Image URL (optional)
+          <input type="url" maxlength="2048" formControlName="imageUrl" />
+        </label>
+      </div>
+
+      <label>
+        Description (optional)
+        <textarea rows="3" maxlength="1000" formControlName="description"></textarea>
+      </label>
+
+      <div class="checkbox-row">
+        <label><input type="checkbox" formControlName="isAvailable" /> Available to order</label>
+        <label><input type="checkbox" formControlName="isActive" /> Active on menu</label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="primary-button" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : editingId() === null ? 'Create item' : 'Save changes' }}
+        </button>
+        <button type="button" class="secondary-button" (click)="cancelEdit()" [disabled]="saving()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p>Loading menu items…</p>
+  } @else if (items().length === 0) {
+    <p>No menu items found. Select “Add menu item” to create one.</p>
+  } @else {
+    <section class="menu-grid" aria-label="Menu items">
+      @for (item of items(); track item.id) {
+        <article class="menu-card">
+          @if (item.imageUrl) {
+            <img [src]="item.imageUrl" [alt]="item.name" />
+          }
+
+          <div class="item-content">
+            <p class="category">{{ item.categoryName ?? 'Uncategorized' }}</p>
+            <h2>{{ item.name }}</h2>
+            <p class="description">{{ item.description ?? 'No description' }}</p>
+            <p class="price">{{ item.basePrice | currency: 'INR' }}</p>
+            <p class="status">
+              {{ item.isActive && item.isAvailable ? 'Available' : 'Unavailable / inactive' }}
+            </p>
+
+            <div class="item-actions">
+              <button type="button" class="secondary-button" (click)="startEdit(item)">
+                Edit
+              </button>
+              <button
+                type="button"
+                class="delete-button"
+                [disabled]="deletingId() === item.id"
+                (click)="deleteItem(item)"
+              >
+                {{ deletingId() === item.id ? 'Deleting…' : 'Delete' }}
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </section>
+  }
+</main>
