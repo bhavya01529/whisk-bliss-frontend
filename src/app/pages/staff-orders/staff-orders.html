@@ -148,7 +148,7 @@
       type="button"
       class="refresh-btn"
       (click)="loadOrders()"
-      [disabled]="loading">
+      [disabled]="loading()">
 
       <span>↻</span> Refresh
 
@@ -157,21 +157,21 @@
   </div>
 
   <!-- ERROR MESSAGE -->
-  @if (errorMessage) {
+  @if (errorMessage()) {
     <div class="alert error">
-      {{ errorMessage }}
+      {{ errorMessage() }}
     </div>
   }
 
   <!-- SUCCESS MESSAGE -->
-  @if (successMessage) {
+  @if (successMessage()) {
     <div class="alert success">
-      {{ successMessage }}
+      {{ successMessage() }}
     </div>
   }
 
   <!-- LOADING -->
-  @if (loading) {
+  @if (loading()) {
 
     <div class="empty-message">
       Loading orders...
@@ -180,7 +180,7 @@
   }
 
   <!-- NO ORDERS -->
-  @else if (orders.length === 0) {
+  @else if (orders().length === 0) {
 
     <div class="empty-message">
       No orders found.
@@ -193,7 +193,7 @@
 
     <div class="orders-container">
 
-      @for (order of orders; track order.id) {
+      @for (order of orders(); track order.id) {
 
         <div class="order-card">
 

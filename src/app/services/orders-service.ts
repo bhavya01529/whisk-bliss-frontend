@@ -233,7 +233,7 @@ export class OrdersService {
   private http = inject(HttpClient);
   private auth = inject(StaffAuthService);
 
-  private apiUrl = 'https://localhost:7001/api/orders';
+  private apiUrl = 'https://localhost:7102/api/orders';
 
   getOrders(): Observable<OrderResponse[]> {
     return this.http.get<OrderResponse[]>(this.apiUrl, {

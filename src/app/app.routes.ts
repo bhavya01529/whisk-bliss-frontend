@@ -24,6 +24,14 @@ export const routes: Routes = [
     component: StaffCategoriesPage,
   },
   {
+    path: 'staff/orders',
+    canActivate: [staffAuthGuard],
+    loadComponent: () =>
+      import('./pages/staff-orders/staff-orders').then(
+        (module) => module.StaffOrdersPage,
+      ),
+  },
+  {
     path: '',
     pathMatch: 'full',
     redirectTo: 'staff/login',
