@@ -1,0 +1,283 @@
+<main class="cart-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/customer/menu" aria-label="Whisk and Bliss menu">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span>Whisk <span class="brand-amp">&amp;</span> Bliss</span>
+    </a>
+    <a class="back-link" routerLink="/customer/menu">Back to Menu</a>
+  </header>
+
+  <section class="page-heading" aria-labelledby="cart-title">
+    <p class="eyebrow">YOUR ORDER</p>
+    <h1 id="cart-title">Your cart</h1>
+    <p>Review your treats and add your delivery details.</p>
+  </section>
+
+  @if (cartItems().length === 0) {
+    <section class="empty-cart" aria-labelledby="empty-cart-title">
+      <h2 id="empty-cart-title">Your cart is waiting for something delicious.</h2>
+      <p>Browse the menu and add a dish to get started.</p>
+      <a class="primary-link" routerLink="/customer/menu">Browse the menu</a>
+    </section>
+  } @else {
+    <div class="cart-layout">
+      <section class="cart-panel" aria-labelledby="cart-items-title">
+        <div class="panel-heading">
+          <h2 id="cart-items-title">Your items</h2>
+          <span>{{ cartItems().length }} {{ cartItems().length === 1 ? 'item' : 'items' }}</span>
+        </div>
+
+        <div class="cart-items">
+          @for (cartItem of cartItems(); track cartItem.product.id) {
+            <article class="cart-item">
+              <div class="product-image">
+                @if (cartItem.product.imageUrl) {
+                  <img
+                    [src]="cartItem.product.imageUrl"
+                    [alt]="cartItem.product.name"
+                    loading="lazy"
+                  />
+                } @else {
+                  <span aria-hidden="true">W&amp;B</span>
+                }
+              </div>
+
+              <div class="product-details">
+                <h3>{{ cartItem.product.name }}</h3>
+                <p class="unit-price">
+                  {{ cartItem.product.basePrice | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}
+                  each
+                </p>
+                <div class="item-actions">
+                  <div
+                    class="quantity-control"
+                    [attr.aria-label]="'Quantity for ' + cartItem.product.name"
+                  >
+                    <button
+                      type="button"
+                      [attr.aria-label]="'Decrease quantity of ' + cartItem.product.name"
+                      [disabled]="cartItem.quantity === 1"
+                      (click)="decreaseQuantity(cartItem.product.id)"
+                    >
+                      −
+                    </button>
+                    <span aria-live="polite">{{ cartItem.quantity }}</span>
+                    <button
+                      type="button"
+                      [attr.aria-label]="'Increase quantity of ' + cartItem.product.name"
+                      (click)="increaseQuantity(cartItem.product.id)"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    class="remove-button"
+                    [attr.aria-label]="'Remove ' + cartItem.product.name + ' from cart'"
+                    (click)="removeItem(cartItem.product.id)"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+
+              <p class="line-total">
+                {{
+                  cartItem.product.basePrice * cartItem.quantity
+                    | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN'
+                }}
+              </p>
+            </article>
+          }
+        </div>
+      </section>
+
+      <aside class="checkout-column" aria-label="Order checkout">
+        <section class="summary-card" aria-labelledby="summary-title">
+          <h2 id="summary-title">Order summary</h2>
+          <dl class="totals">
+            <div>
+              <dt>Subtotal</dt>
+              <dd>{{ subtotal() | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</dd>
+            </div>
+            <div>
+              <dt>GST (18%)</dt>
+              <dd>{{ tax() | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</dd>
+            </div>
+            <div class="grand-total">
+              <dt>Total</dt>
+              <dd>{{ total() | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="checkout-card" aria-labelledby="checkout-title">
+          <h2 id="checkout-title">Delivery details</h2>
+          <p class="account-note">Contact details are from your verified customer account.</p>
+
+          @if (profileLoading()) {
+            <div class="profile-status" role="status">Loading your customer details…</div>
+          } @else if (profileError()) {
+            <p class="form-error" role="alert">{{ profileError() }}</p>
+          } @else {
+            <form [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+              <div class="field">
+                <label for="fullName">Full name</label>
+                <input
+                  id="fullName"
+                  type="text"
+                  formControlName="fullName"
+                  autocomplete="name"
+                  readonly
+                  [attr.aria-invalid]="fieldInvalid('fullName')"
+                  [attr.aria-describedby]="fieldInvalid('fullName') ? 'full-name-error' : null"
+                />
+                @if (fieldInvalid('fullName')) {
+                  <p class="field-error" id="full-name-error">
+                    Your account must have a valid full name.
+                  </p>
+                }
+              </div>
+
+              <div class="field">
+                <label for="mobileNumber">Mobile number</label>
+                <input
+                  id="mobileNumber"
+                  type="tel"
+                  formControlName="mobileNumber"
+                  autocomplete="tel"
+                  readonly
+                  [attr.aria-invalid]="fieldInvalid('mobileNumber')"
+                  [attr.aria-describedby]="fieldInvalid('mobileNumber') ? 'mobile-error' : null"
+                />
+                @if (fieldInvalid('mobileNumber')) {
+                  <p class="field-error" id="mobile-error">
+                    Your account must have a valid mobile number.
+                  </p>
+                }
+              </div>
+
+              <div class="field">
+                <label for="emailAddress">Email address</label>
+                <input
+                  id="emailAddress"
+                  type="email"
+                  formControlName="emailAddress"
+                  autocomplete="email"
+                  readonly
+                  [attr.aria-invalid]="fieldInvalid('emailAddress')"
+                  [attr.aria-describedby]="fieldInvalid('emailAddress') ? 'email-error' : null"
+                />
+                @if (fieldInvalid('emailAddress')) {
+                  <p class="field-error" id="email-error">
+                    Your account must have a valid email address.
+                  </p>
+                }
+              </div>
+
+              <div class="field">
+                <label for="deliveryAddress">Complete delivery address</label>
+                <textarea
+                  id="deliveryAddress"
+                  formControlName="deliveryAddress"
+                  autocomplete="street-address"
+                  rows="3"
+                  [attr.aria-invalid]="fieldInvalid('deliveryAddress')"
+                  [attr.aria-describedby]="
+                    fieldInvalid('deliveryAddress') ? 'delivery-address-error' : null
+                  "
+                ></textarea>
+                @if (fieldInvalid('deliveryAddress')) {
+                  <p class="field-error" id="delivery-address-error">
+                    Enter a delivery address (at least 8 characters).
+                  </p>
+                }
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="city">City</label>
+                  <input
+                    id="city"
+                    type="text"
+                    formControlName="city"
+                    autocomplete="address-level2"
+                    [attr.aria-invalid]="fieldInvalid('city')"
+                    [attr.aria-describedby]="fieldInvalid('city') ? 'city-error' : null"
+                  />
+                  @if (fieldInvalid('city')) {
+                    <p class="field-error" id="city-error">Enter your city.</p>
+                  }
+                </div>
+                <div class="field">
+                  <label for="state">State</label>
+                  <input
+                    id="state"
+                    type="text"
+                    formControlName="state"
+                    autocomplete="address-level1"
+                    [attr.aria-invalid]="fieldInvalid('state')"
+                    [attr.aria-describedby]="fieldInvalid('state') ? 'state-error' : null"
+                  />
+                  @if (fieldInvalid('state')) {
+                    <p class="field-error" id="state-error">Enter your state.</p>
+                  }
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="pinCode">PIN code</label>
+                <input
+                  id="pinCode"
+                  type="text"
+                  formControlName="pinCode"
+                  autocomplete="postal-code"
+                  inputmode="numeric"
+                  maxlength="6"
+                  [attr.aria-invalid]="fieldInvalid('pinCode')"
+                  [attr.aria-describedby]="fieldInvalid('pinCode') ? 'pin-code-error' : null"
+                />
+                @if (fieldInvalid('pinCode')) {
+                  <p class="field-error" id="pin-code-error">Enter a valid 6-digit PIN code.</p>
+                }
+              </div>
+
+              <div class="field">
+                <label for="deliveryInstructions"
+                  >Delivery instructions <span>(optional)</span></label
+                >
+                <textarea
+                  id="deliveryInstructions"
+                  formControlName="deliveryInstructions"
+                  rows="2"
+                  maxlength="500"
+                  [attr.aria-invalid]="fieldInvalid('deliveryInstructions')"
+                  [attr.aria-describedby]="
+                    fieldInvalid('deliveryInstructions') ? 'instructions-error' : null
+                  "
+                ></textarea>
+                @if (fieldInvalid('deliveryInstructions')) {
+                  <p class="field-error" id="instructions-error">
+                    Keep instructions under 500 characters.
+                  </p>
+                }
+              </div>
+
+              @if (orderError()) {
+                <p class="form-error" role="alert">{{ orderError() }}</p>
+              }
+
+              <button
+                type="submit"
+                class="place-order-button"
+                [disabled]="submitting() || profileLoading()"
+              >
+                {{ submitting() ? 'Placing order…' : 'Place order' }}
+              </button>
+            </form>
+          }
+        </section>
+      </aside>
+    </div>
+  }
+</main>

@@ -1,0 +1,86 @@
+<main class="orders-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/customer/menu" aria-label="Whisk and Bliss menu">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span>Whisk <span class="brand-amp">&amp;</span> Bliss</span>
+    </a>
+    <nav class="topbar-actions" aria-label="Customer navigation">
+      <a class="nav-link" routerLink="/customer/menu">Menu</a>
+      <a class="nav-link" routerLink="/customer/cart">Cart</a>
+    </nav>
+  </header>
+
+  <section class="page-heading" aria-labelledby="orders-title">
+    <p class="eyebrow">YOUR ORDER HISTORY</p>
+    <h1 id="orders-title">My Orders</h1>
+    <p>Every order you have placed, all in one place.</p>
+  </section>
+
+  <section class="orders-content" aria-live="polite">
+    @if (loading()) {
+      <div class="state-card" role="status">
+        <span class="loader" aria-hidden="true"></span>
+        <p>Loading your orders…</p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="state-card state-card--error">
+        <p role="alert">{{ errorMessage() }}</p>
+        <button type="button" class="retry-button" (click)="retry()">
+          Try again
+        </button>
+      </div>
+    } @else if (orders().length === 0) {
+      <div class="state-card">
+        <p class="empty-title">No orders yet.</p>
+        <p>Your orders will appear here after you place one.</p>
+        <a class="primary-link" routerLink="/customer/menu">Browse the menu</a>
+      </div>
+    } @else {
+      <div class="orders-list">
+        @for (order of orders(); track order.id) {
+          <article class="order-card" [attr.aria-labelledby]="'order-' + order.id">
+            <header class="order-header">
+              <div>
+                <p class="order-label">Order ID</p>
+                <h2 [id]="'order-' + order.id">#{{ order.id }}</h2>
+              </div>
+              <span
+                class="status-badge"
+                [class]="statusClass(order.status)"
+                [attr.aria-label]="'Order status: ' + statusLabel(order.status)"
+              >
+                {{ statusLabel(order.status) }}
+              </span>
+            </header>
+
+            <p class="order-date">
+              <span>Placed</span>
+              <time [attr.datetime]="order.createdAt">
+                {{ order.createdAt | date: 'medium' }}
+              </time>
+            </p>
+
+            <section class="order-items" [attr.aria-label]="'Products in order ' + order.orderNumber">
+              <h3>Ordered products</h3>
+              @for (item of order.items; track item.id) {
+                <div class="order-item">
+                  <span>{{ item.quantity }} × {{ item.itemName ?? 'Menu item' }}</span>
+                  <strong>
+                    {{ item.lineTotal | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}
+                  </strong>
+                </div>
+              }
+            </section>
+
+            <footer class="order-footer">
+              <span>Total amount</span>
+              <strong>
+                {{ order.total | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}
+              </strong>
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>

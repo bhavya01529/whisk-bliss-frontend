@@ -2,15 +2,21 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
-## Development server
+## Development servers
 
-To start a local development server, run:
+Start the Staff and Customer applications in separate terminals:
 
 ```bash
-ng serve
+npm run start:staff
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+The Staff app is served at `http://localhost:4200/`. In another terminal, run:
+
+```bash
+npm run start:customer
+```
+
+The Customer app is served at `http://localhost:4201/`. Both serve the existing Angular app and its routes; the `start` script remains available on the default port 4200.
 
 ## Code scaffolding
 

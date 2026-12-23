@@ -1,0 +1,70 @@
+<main class="confirmation-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/customer/menu" aria-label="Whisk and Bliss menu">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span>Whisk <span class="brand-amp">&amp;</span> Bliss</span>
+    </a>
+  </header>
+
+  @if (order(); as confirmedOrder) {
+    <section class="confirmation-card" aria-labelledby="confirmation-title">
+      <div class="success-mark" aria-hidden="true">✓</div>
+      <p class="eyebrow">ORDER RECEIVED</p>
+      <h1 id="confirmation-title">Thank you, {{ confirmedOrder.customerName }}!</h1>
+      <p class="confirmation-message">
+        Your order has been placed and is now waiting for the kitchen.
+      </p>
+
+      <div class="order-number">
+        <span>Order number</span>
+        <strong>{{ confirmedOrder.orderNumber }}</strong>
+      </div>
+
+      <div class="confirmation-details">
+        <section aria-labelledby="confirmed-items-title">
+          <h2 id="confirmed-items-title">Order details</h2>
+          @for (item of confirmedOrder.items; track item.id) {
+            <div class="confirmed-item">
+              <span>{{ item.quantity }} × {{ item.itemName ?? 'Menu item' }}</span>
+              <strong>{{ item.lineTotal | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</strong>
+            </div>
+          }
+        </section>
+
+        <section class="delivery-details" aria-labelledby="delivery-title">
+          <h2 id="delivery-title">Delivery</h2>
+          <p>{{ confirmedOrder.address }}</p>
+          @if (confirmedOrder.deliveryInstructions) {
+            <p class="instructions">{{ confirmedOrder.deliveryInstructions }}</p>
+          }
+          <p class="status">
+            {{ confirmedOrder.status }} · {{ confirmedOrder.createdAt | date: 'medium' }}
+          </p>
+        </section>
+
+        <dl class="totals">
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{{ confirmedOrder.subtotal | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</dd>
+          </div>
+          <div>
+            <dt>GST</dt>
+            <dd>{{ confirmedOrder.tax | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</dd>
+          </div>
+          <div class="grand-total">
+            <dt>Total</dt>
+            <dd>{{ confirmedOrder.total | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <a class="menu-link" routerLink="/customer/menu">Back to menu</a>
+    </section>
+  } @else {
+    <section class="confirmation-card missing-order" aria-labelledby="missing-order-title">
+      <h1 id="missing-order-title">No recent order confirmation found.</h1>
+      <p>Visit the menu to start a new order.</p>
+      <a class="menu-link" routerLink="/customer/menu">Back to menu</a>
+    </section>
+  }
+</main>

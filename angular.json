@@ -65,6 +65,14 @@
             },
             "development": {
               "buildTarget": "whisk-bliss:build:development"
+            },
+            "staff": {
+              "buildTarget": "whisk-bliss:build:development",
+              "port": 4200
+            },
+            "customer": {
+              "buildTarget": "whisk-bliss:build:development",
+              "port": 4201
             }
           },
           "defaultConfiguration": "development"
