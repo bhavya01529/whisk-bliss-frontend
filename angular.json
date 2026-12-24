@@ -68,7 +68,9 @@
             },
             "staff": {
               "buildTarget": "whisk-bliss:build:development",
-              "port": 4200
+              "port": 4200,
+              "servePath": "/",
+              "open": false
             },
             "customer": {
               "buildTarget": "whisk-bliss:build:development",

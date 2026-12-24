@@ -2,7 +2,11 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { OrderResponse, OrdersService } from '../../services/orders-service';
+import { StaffAuthService } from '../../services/staff-auth.service';
+
+type OrderStatusFilter = 'All' | 'Pending' | 'Confirmed' | 'Cancelled';
 
 @Component({
   selector: 'app-staff-orders',
@@ -12,11 +16,14 @@ import { OrderResponse, OrdersService } from '../../services/orders-service';
 })
 export class StaffOrdersPage implements OnInit {
   private readonly ordersService = inject(OrdersService);
+  private readonly auth = inject(StaffAuthService);
+  private readonly router = inject(Router);
 
   protected readonly orders = signal<OrderResponse[]>([]);
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
+  protected readonly selectedFilter = signal<OrderStatusFilter>('All');
 
   protected draftStatuses: Record<number, string> = {};
   protected draftNotes: Record<number, string> = {};
@@ -30,7 +37,8 @@ export class StaffOrdersPage implements OnInit {
     this.errorMessage.set('');
     this.successMessage.set('');
 
-    this.ordersService.getOrders().subscribe({
+    const status = this.selectedFilter();
+    this.ordersService.getOrders(status === 'All' ? undefined : status).subscribe({
       next: (response) => {
         const list = Array.isArray(response) ? response : [];
         const statuses: Record<number, string> = {};
@@ -50,9 +58,8 @@ export class StaffOrdersPage implements OnInit {
         const status = error instanceof HttpErrorResponse ? error.status : 0;
 
         if (status === 401) {
-          this.errorMessage.set(
-            'Orders API rejected your staff token. Please check the API authentication configuration.',
-          );
+          this.handleUnauthorized();
+          return;
         } else if (status === 403) {
           this.errorMessage.set('You do not have permission to access orders.');
         } else {
@@ -63,6 +70,11 @@ export class StaffOrdersPage implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  protected selectFilter(status: OrderStatusFilter): void {
+    this.selectedFilter.set(status);
+    this.loadOrders();
   }
 
   protected updateOrder(order: OrderResponse): void {
@@ -87,6 +99,7 @@ export class StaffOrdersPage implements OnInit {
         this.successMessage.set(`Order ${response.orderNumber} updated successfully.`);
       },
       error: () => {
+        if (this.handleUnauthorized()) return;
         this.errorMessage.set('Unable to update this order.');
       },
     });
@@ -109,8 +122,15 @@ export class StaffOrdersPage implements OnInit {
         this.successMessage.set(`Order ${order.orderNumber} deleted successfully.`);
       },
       error: () => {
+        if (this.handleUnauthorized()) return;
         this.errorMessage.set('Unable to delete this order.');
       },
     });
+  }
+
+  private handleUnauthorized(): boolean {
+    this.auth.clearSession();
+    void this.router.navigateByUrl('/staff/login');
+    return true;
   }
 }

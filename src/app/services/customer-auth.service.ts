@@ -22,6 +22,12 @@ export interface CustomerLoginResponse {
   customer: CustomerProfile;
 }
 
+export interface CustomerRegistrationRequest {
+  name: string;
+  email: string;
+  phoneNo: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CustomerAuthService {
   private readonly http = inject(HttpClient);
@@ -35,6 +41,29 @@ export class CustomerAuthService {
     });
   }
 
+  register(request: CustomerRegistrationRequest): Observable<CustomerOtpMessage> {
+    return this.http.post<CustomerOtpMessage>(`${this.apiUrl}/register`, request);
+  }
+
+  resendRegistrationOtp(phoneNo: string): Observable<CustomerOtpMessage> {
+    return this.http.post<CustomerOtpMessage>(
+      `${this.apiUrl}/register/resend-otp`,
+      { phoneNo },
+    );
+  }
+
+  verifyRegistrationOtp(
+    phoneNo: string,
+    code: string,
+  ): Observable<CustomerLoginResponse> {
+    return this.http
+      .post<CustomerLoginResponse>(`${this.apiUrl}/register/verify-otp`, {
+        phoneNo,
+        code,
+      })
+      .pipe(tap((response) => this.storeCustomerSession(response)));
+  }
+
   verifyLoginOtp(
     phoneNo: string,
     code: string,
@@ -44,12 +73,7 @@ export class CustomerAuthService {
         phoneNo,
         code,
       })
-      .pipe(
-        tap((response) => {
-          sessionStorage.setItem(this.tokenKey, response.accessToken);
-          sessionStorage.setItem(this.expiryKey, response.expiresAtUtc);
-        }),
-      );
+      .pipe(tap((response) => this.storeCustomerSession(response)));
   }
 
   getCurrentCustomer(): Observable<CustomerProfile> {
@@ -98,5 +122,10 @@ export class CustomerAuthService {
         },
       )
       .pipe(finalize(() => this.clearSession()));
+  }
+
+  private storeCustomerSession(response: CustomerLoginResponse): void {
+    sessionStorage.setItem(this.tokenKey, response.accessToken);
+    sessionStorage.setItem(this.expiryKey, response.expiresAtUtc);
   }
 }

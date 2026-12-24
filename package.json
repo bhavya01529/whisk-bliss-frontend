@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "start:staff": "ng serve --configuration=staff",
+    "start:staff": "node scripts/start-staff.mjs",
     "start:customer": "ng serve --configuration=customer",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",

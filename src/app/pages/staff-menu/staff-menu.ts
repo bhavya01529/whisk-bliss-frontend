@@ -1080,7 +1080,7 @@ export class StaffMenuPage implements OnInit {
     if (!item.isActive || !item.isAvailable) return; // ⭐
 
     const confirmed = window.confirm(
-      `Delete "${item.name}"? It will be deactivated and hidden from customers, while past order records are kept.`,
+      `Delete "${item.name}"? This will permanently remove it if no past order references it. Items in past orders cannot be deleted.`,
     );
     if (!confirmed) return;
 
@@ -1095,7 +1095,7 @@ export class StaffMenuPage implements OnInit {
       .subscribe({
         next: () => {
           this.deletingId.set(null);
-          this.successMessage.set(`"${item.name}" was deactivated.`);
+          this.successMessage.set(`"${item.name}" was deleted.`);
           this.loadItems();
         },
         error: (error: unknown) => {

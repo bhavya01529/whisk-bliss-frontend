@@ -144,6 +144,48 @@
       <p>View and manage customer orders</p>
     </div>
 
+    <div
+      class="filter-group"
+      role="group"
+      aria-label="Filter orders by status"
+      style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button
+        type="button"
+        class="refresh-btn"
+        [attr.aria-pressed]="selectedFilter() === 'All'"
+        (click)="selectFilter('All')"
+        [disabled]="loading()">
+        All
+      </button>
+      <button
+        type="button"
+        class="refresh-btn"
+        [class.pending]="selectedFilter() === 'Pending'"
+        [attr.aria-pressed]="selectedFilter() === 'Pending'"
+        (click)="selectFilter('Pending')"
+        [disabled]="loading()">
+        Pending
+      </button>
+      <button
+        type="button"
+        class="refresh-btn"
+        [class.confirmed]="selectedFilter() === 'Confirmed'"
+        [attr.aria-pressed]="selectedFilter() === 'Confirmed'"
+        (click)="selectFilter('Confirmed')"
+        [disabled]="loading()">
+        Confirmed
+      </button>
+      <button
+        type="button"
+        class="refresh-btn"
+        [class.cancelled]="selectedFilter() === 'Cancelled'"
+        [attr.aria-pressed]="selectedFilter() === 'Cancelled'"
+        (click)="selectFilter('Cancelled')"
+        [disabled]="loading()">
+        Cancelled
+      </button>
+    </div>
+
     <button
       type="button"
       class="refresh-btn"

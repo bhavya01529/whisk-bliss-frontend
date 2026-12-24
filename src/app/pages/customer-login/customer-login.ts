@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CustomerAuthService } from '../../services/customer-auth.service';
 
 function getLoginErrorMessage(error: unknown): string {
@@ -25,7 +25,7 @@ function getLoginErrorMessage(error: unknown): string {
 
 @Component({
   selector: 'app-customer-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './customer-login.html',
   styleUrl: './customer-login.scss',
 })

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { StaffAuthService } from './staff-auth.service';
 
@@ -54,9 +54,15 @@ export class OrdersService {
 
   private apiUrl = 'https://localhost:7102/api/orders';
 
-  getOrders(): Observable<OrderResponse[]> {
+  getOrders(status?: string): Observable<OrderResponse[]> {
+    let params = new HttpParams();
+    if (status) {
+      params = params.set('status', status);
+    }
+
     return this.http.get<OrderResponse[]>(this.apiUrl, {
-      headers: this.auth.getAuthorizationHeaders()
+      headers: this.auth.getAuthorizationHeaders(),
+      params
     });
   }
 

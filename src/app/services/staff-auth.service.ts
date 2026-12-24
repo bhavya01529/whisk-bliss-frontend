@@ -21,26 +21,41 @@ export class StaffAuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'https://localhost:7102/api';
   private readonly tokenKey = 'staffAccessToken';
+  private readonly expiryKey = 'staffAccessTokenExpiresAtUtc';
 
   login(email: string, password: string): Observable<StaffLoginResponse> {
     return this.http
       .post<StaffLoginResponse>(`${this.apiUrl}/staff/login`, { email, password })
       .pipe(
-        tap((response) => {
-          sessionStorage.setItem(this.tokenKey, response.accessToken);
-        }),
+        tap((response) => this.storeSession(response)),
       );
   }
 
   isLoggedIn(): boolean {
-    return sessionStorage.getItem(this.tokenKey) !== null;
+    const token = sessionStorage.getItem(this.tokenKey);
+    const expiresAtUtc = sessionStorage.getItem(this.expiryKey);
+    const expiry = expiresAtUtc ? Date.parse(expiresAtUtc) : Number.NaN;
+
+    if (!token || !Number.isFinite(expiry) || expiry <= Date.now()) {
+      this.clearSession();
+      return false;
+    }
+
+    return true;
   }
 
   public getAuthorizationHeaders(): HttpHeaders {
+    if (!this.isLoggedIn()) {
+      return new HttpHeaders();
+    }
+
     const token = sessionStorage.getItem(this.tokenKey);
-    return token
-      ? new HttpHeaders({ Authorization: `Bearer ${token}` })
-      : new HttpHeaders();
+    return new HttpHeaders({ Authorization: `Bearer ${token}` });
+  }
+
+  clearSession(): void {
+    sessionStorage.removeItem(this.tokenKey);
+    sessionStorage.removeItem(this.expiryKey);
   }
 
   logout(): Observable<void> {
@@ -51,6 +66,11 @@ export class StaffAuthService {
 
     return this.http
       .post<void>(`${this.apiUrl}/staff/logout`, {}, { headers })
-      .pipe(finalize(() => sessionStorage.removeItem(this.tokenKey)));
+      .pipe(finalize(() => this.clearSession()));
+  }
+
+  private storeSession(response: StaffLoginResponse): void {
+    sessionStorage.setItem(this.tokenKey, response.accessToken);
+    sessionStorage.setItem(this.expiryKey, response.expiresAtUtc);
   }
 }

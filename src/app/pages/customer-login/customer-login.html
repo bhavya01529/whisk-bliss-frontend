@@ -88,5 +88,11 @@
         </button>
       </form>
     }
+
+    @if (!codeRequested()) {
+      <p class="register-link">
+        New here? <a routerLink="/customer/register">Create an account</a>
+      </p>
+    }
   </section>
 </main>

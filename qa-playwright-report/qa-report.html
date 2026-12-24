@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Whisk Bliss QA Report</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; color: #30231d; background: #f7f2e9; }
+    body { margin: 0; padding: 28px; }
+    main { max-width: 1500px; margin: auto; }
+    h1 { font-family: Georgia, serif; font-weight: 500; }
+    .summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+    .metric { padding: 14px 18px; border: 1px solid #e5d8c9; border-radius: 12px; background: #fffdf9; }
+    .metric strong { display: block; font-size: 22px; }
+    .notice { padding: 14px; border-left: 4px solid #8b5e3c; background: #fffdf9; line-height: 1.5; }
+    .table-wrap { overflow: auto; border: 1px solid #e5d8c9; border-radius: 12px; background: #fffdf9; }
+    table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #eee5db; text-align: left; vertical-align: top; white-space: pre-wrap; }
+    th { position: sticky; top: 0; background: #f4ede3; }
+    .badge { display: inline-block; padding: 5px 8px; border-radius: 99px; font-size: 12px; font-weight: bold; }
+    .pass { color: #1e5c2c; background: #e7f2e8; }
+    .fail { color: #8c2b24; background: #fbe9e6; }
+    .blocked { color: #6c4a00; background: #fff1d2; }
+    a { color: #563b2e; }
+    footer { margin-top: 20px; color: #74675f; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Whisk Bliss QA Report</h1>
+    <p>Generated 2026-12-23T08:19:00.656Z. Test target is local development only.</p>
+    <div class="summary">
+      <div class="metric"><strong>0</strong>Total tests</div>
+      <div class="metric"><strong>0</strong>Passed</div>
+      <div class="metric"><strong>0</strong>Failed</div>
+      <div class="metric"><strong>0</strong>Blocked</div>
+    </div>
+    <p class="notice">
+      BLOCKED means a test was intentionally not executed because credentials, OTP, an isolated database,
+      or permission for a state-changing operation was unavailable. Suspected failure causes are hypotheses,
+      not confirmed diagnoses. Exact failures, browser console errors, failed network requests, screenshots,
+      and traces are listed per test when available.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Result</th><th>Area</th><th>Test</th><th>Page/API URL</th>
+          <th>Expected</th><th>Actual / error</th><th>Cause</th>
+          <th>Console errors</th><th>Failed requests</th><th>Failure artifacts</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <footer>For trace playback and the full Playwright UI report, open the sibling playwright-html directory.</footer>
+  </main>
+</body>
+</html>

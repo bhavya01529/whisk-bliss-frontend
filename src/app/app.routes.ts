@@ -16,6 +16,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'customer/register',
+    canActivate: [customerLoginGuard],
+    loadComponent: () =>
+      import('./pages/customer-register/customer-register').then(
+        (module) => module.CustomerRegisterPage,
+      ),
+  },
+  {
     path: 'customer/menu',
     canActivate: [customerAuthGuard],
     loadComponent: () =>

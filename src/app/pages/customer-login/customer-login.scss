@@ -120,3 +120,15 @@ button:disabled {
   font-size: 14px;
   line-height: 1.5;
 }
+
+.register-link {
+  margin: 20px 0 0;
+  color: #74675f;
+  text-align: center;
+}
+
+.register-link a {
+  color: #563b2e;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
