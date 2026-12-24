@@ -16,6 +16,22 @@ export interface StaffLoginResponse {
   };
 }
 
+export interface StaffRegistrationRequest {
+  displayName: string;
+  email: string;
+  phoneNumber: string;
+  password: string;
+}
+
+export interface StaffRegistrationResponse {
+  id: number;
+  staffId: string;
+  displayName: string;
+  email: string;
+  phoneNumber: string;
+  isActive: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class StaffAuthService {
   private readonly http = inject(HttpClient);
@@ -29,6 +45,12 @@ export class StaffAuthService {
       .pipe(
         tap((response) => this.storeSession(response)),
       );
+  }
+
+  public register(
+    request: StaffRegistrationRequest,
+  ): Observable<StaffRegistrationResponse> {
+    return this.http.post<StaffRegistrationResponse>(`${this.apiUrl}/staff`, request);
   }
 
   isLoggedIn(): boolean {

@@ -7,10 +7,22 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+// import {
+//   StaffAuthService,
+//   type StaffRegistrationResponse,
+// } from '../../services/staff-auth.service';
+
 import { StaffAuthService } from '../../services/staff-auth.service';
+
+interface StaffRegistrationResponse {
+  staffId: string;
+}
+
 
 const defaultLoginError =
   'Login failed. Check your email and password.';
+const defaultRegistrationError =
+  'Could not create the staff account. Please try again.';
 
 function getLoginErrorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
@@ -28,6 +40,24 @@ function getLoginErrorMessage(error: unknown): string {
   return defaultLoginError;
 }
 
+function getRegistrationErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse) {
+    const body: unknown = error.error;
+
+    if (typeof body === 'object' && body !== null) {
+      if ('message' in body && typeof body.message === 'string') {
+        return body.message;
+      }
+
+      if ('title' in body && typeof body.title === 'string') {
+        return body.title;
+      }
+    }
+  }
+
+  return defaultRegistrationError;
+}
+
 @Component({
   selector: 'app-staff-login',
   imports: [ReactiveFormsModule],
@@ -40,6 +70,10 @@ export class StaffLoginPage {
 
   protected readonly loading = signal(false);
   protected readonly errorMessage = signal('');
+  protected readonly registering = signal(false);
+  protected readonly registrationLoading = signal(false);
+  protected readonly registrationError = signal('');
+  protected readonly registrationMessage = signal('');
 
   protected readonly form = new FormGroup({
     email: new FormControl('', {
@@ -51,6 +85,39 @@ export class StaffLoginPage {
       validators: [Validators.required],
     }),
   });
+
+  protected readonly registrationForm = new FormGroup({
+    displayName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+    phoneNumber: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+  });
+
+  protected showRegistration(event: Event): void {
+    event.preventDefault();
+    this.registrationError.set('');
+    this.registrationMessage.set('');
+    this.registering.set(true);
+  }
+
+  protected showLogin(event: Event): void {
+    event.preventDefault();
+    this.registrationError.set('');
+    this.registrationMessage.set('');
+    this.registering.set(false);
+  }
 
   protected submit(): void {
     this.errorMessage.set('');
@@ -71,6 +138,31 @@ export class StaffLoginPage {
       error: (error: unknown) => {
         this.loading.set(false);
         this.errorMessage.set(getLoginErrorMessage(error));
+      },
+    });
+  }
+
+  protected createStaffAccount(): void {
+    this.registrationError.set('');
+    this.registrationMessage.set('');
+
+    if (this.registrationForm.invalid) {
+      this.registrationForm.markAllAsTouched();
+      return;
+    }
+
+    this.registrationLoading.set(true);
+    this.auth.register(this.registrationForm.getRawValue()).subscribe({
+      next: (response: StaffRegistrationResponse) => {
+        this.registrationForm.reset();
+        this.registrationMessage.set(
+          `Staff account created successfully. Your Staff ID is ${response.staffId}. You can now sign in.`,
+        );
+        this.registrationLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.registrationError.set(getRegistrationErrorMessage(error));
+        this.registrationLoading.set(false);
       },
     });
   }

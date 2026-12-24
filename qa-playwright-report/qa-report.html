@@ -28,11 +28,11 @@
 <body>
   <main>
     <h1>Whisk Bliss QA Report</h1>
-    <p>Generated 2026-12-23T08:19:00.656Z. Test target is local development only.</p>
+    <p>Generated 2026-12-24T08:05:43.706Z. Test target is local development only.</p>
     <div class="summary">
-      <div class="metric"><strong>0</strong>Total tests</div>
-      <div class="metric"><strong>0</strong>Passed</div>
-      <div class="metric"><strong>0</strong>Failed</div>
+      <div class="metric"><strong>16</strong>Total tests</div>
+      <div class="metric"><strong>12</strong>Passed</div>
+      <div class="metric"><strong>4</strong>Failed</div>
       <div class="metric"><strong>0</strong>Blocked</div>
     </div>
     <p class="notice">
@@ -48,7 +48,239 @@
           <th>Expected</th><th>Actual / error</th><th>Cause</th>
           <th>Console errors</th><th>Failed requests</th><th>Failure artifacts</th>
         </tr></thead>
-        <tbody></tbody>
+        <tbody><tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] customer routes and forms › Customer route /customer/cart redirects when unauthenticated</td>
+          <td>http://localhost:4201/customer/login</td>
+          <td>Unauthenticated customers are redirected to /customer/login.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] customer routes and forms › Customer route /customer/orders redirects when unauthenticated</td>
+          <td>http://localhost:4201/customer/login</td>
+          <td>Unauthenticated customers are redirected to /customer/login.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] customer routes and forms › Customer route /customer/menu redirects when unauthenticated</td>
+          <td>http://localhost:4201/customer/login</td>
+          <td>Unauthenticated customers are redirected to /customer/login.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] customer routes and forms › Customer login page loads and rejects an empty phone number locally</td>
+          <td>http://localhost:4201/customer/login</td>
+          <td>The login page is reachable; empty phone input shows validation without sending an API request.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] customer routes and forms › Customer route /customer/order-confirmation redirects when unauthenticated</td>
+          <td>http://localhost:4201/customer/login</td>
+          <td>Unauthenticated customers are redirected to /customer/login.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] staff routes and forms › Staff login still submits credentials and opens the staff menu</td>
+          <td>http://localhost:4201/staff/menu</td>
+          <td>See test description.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] staff routes and forms › Staff registration displays the existing API error response</td>
+          <td>http://localhost:4201/staff/login</td>
+          <td>See test description.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>Failed to load resource: the server responded with a status of 409 (Conflict)</td>
+          <td>none</td>
+          <td><span>browser-diagnostics</span></td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] staff routes and forms › Staff can register through the existing staff endpoint</td>
+          <td>http://localhost:4201/staff/login</td>
+          <td>The login-page link opens registration and submits the DTO fields to POST /api/staff.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] staff routes and forms › Staff login page validates empty credentials locally</td>
+          <td>http://localhost:4201/staff/login</td>
+          <td>Submitting an empty login form displays email and password validation without an API request.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] staff routes and forms › Staff route /staff/menu redirects when unauthenticated</td>
+          <td>http://localhost:4201/staff/login</td>
+          <td>Unauthenticated staff are redirected to /staff/login.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] staff routes and forms › Staff route /staff/categories redirects when unauthenticated</td>
+          <td>http://localhost:4201/staff/login</td>
+          <td>Unauthenticated staff are redirected to /staff/login.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge pass">PASS</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] staff routes and forms › Staff route /staff/orders redirects when unauthenticated</td>
+          <td>http://localhost:4201/staff/login</td>
+          <td>Unauthenticated staff are redirected to /staff/login.</td>
+          <td>Assertions passed.</td>
+          <td>Not applicable</td>
+          <td>none</td>
+          <td>none</td>
+          <td>—</td>
+        </tr>
+<tr>
+          <td><span class="badge fail">FAIL</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\routes-and-forms.spec.ts › [FRONTEND] customer routes and forms › Customer cart shows the empty-cart state for a signed-in session</td>
+          <td>http://localhost:4201/customer/cart</td>
+          <td>An empty cart displays its empty state and menu link without calling the backend.</td>
+          <td>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByRole(&#39;heading&#39;, { name: &#39;Your cart&#39; })
+Expected: visible
+Error: strict mode violation: getByRole(&#39;heading&#39;, { name: &#39;Your cart&#39; }) resolved to 2 elements:
+    1) &lt;h1 id=&quot;cart-title&quot; _ngcontent-ng-c2920358177=&quot;&quot;&gt;Your cart&lt;/h1&gt; aka getByRole(&#39;heading&#39;, { name: &#39;Your cart&#39;, exact: true })
+    2) &lt;h2 id=&quot;empty-cart-title&quot; _ngcontent-ng-c2920358177=&quot;&quot;&gt;Your cart is waiting for something delicious.&lt;/h2&gt; aka getByRole(&#39;heading&#39;, { name: &#39;Your cart is waiting for&#39; })
+
+Call log:
+[2m  - Expect &quot;toBeVisible&quot; getByRole(&#39;heading&#39;, { name: &#39;Your cart&#39; }) with timeout 5000ms[22m
+[2m  - waiting for getByRole(&#39;heading&#39;, { name: &#39;Your cart&#39; })[22m
+</td>
+          <td>Suspected frontend behavior or local frontend configuration; unconfirmed.</td>
+          <td>none</td>
+          <td>none</td>
+          <td><a href="../qa-test-results/artifacts/frontend-routes-and-forms--06a97-ate-for-a-signed-in-session-chromium/test-failed-1.png">screenshot</a><br><a href="../qa-test-results/artifacts/frontend-routes-and-forms--06a97-ate-for-a-signed-in-session-chromium/error-context.md">error-context</a><br><a href="../qa-test-results/artifacts/frontend-routes-and-forms--06a97-ate-for-a-signed-in-session-chromium/trace.zip">trace</a></td>
+        </tr>
+<tr>
+          <td><span class="badge fail">FAIL</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\staff-flows.spec.ts › [FRONTEND] staff menu, categories and order management › Staff menu form validates missing fields and links to orders</td>
+          <td>http://localhost:4201/staff/login</td>
+          <td>The staff menu renders, its create form validates locally, and Manage Orders navigates to the order page.</td>
+          <td>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByRole(&#39;heading&#39;, { name: &#39;Menu items&#39; })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+[2m  - Expect &quot;toBeVisible&quot; getByRole(&#39;heading&#39;, { name: &#39;Menu items&#39; }) with timeout 5000ms[22m
+[2m  - waiting for getByRole(&#39;heading&#39;, { name: &#39;Menu items&#39; })[22m
+</td>
+          <td>Suspected frontend behavior or local frontend configuration; unconfirmed.</td>
+          <td>none</td>
+          <td>none</td>
+          <td><a href="../qa-test-results/artifacts/frontend-staff-flows--FRON-42186--fields-and-links-to-orders-chromium/test-failed-1.png">screenshot</a><br><a href="../qa-test-results/artifacts/frontend-staff-flows--FRON-42186--fields-and-links-to-orders-chromium/error-context.md">error-context</a><br><a href="../qa-test-results/artifacts/frontend-staff-flows--FRON-42186--fields-and-links-to-orders-chromium/trace.zip">trace</a></td>
+        </tr>
+<tr>
+          <td><span class="badge fail">FAIL</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\staff-flows.spec.ts › [FRONTEND] staff menu, categories and order management › Staff can update a synthetic order status without using Delete</td>
+          <td>http://localhost:4201/staff/login</td>
+          <td>Staff order status update sends PUT for a synthetic order fixture; no real backend order is read or changed.</td>
+          <td>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByRole(&#39;heading&#39;, { name: &#39;Manage Orders&#39; })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+[2m  - Expect &quot;toBeVisible&quot; getByRole(&#39;heading&#39;, { name: &#39;Manage Orders&#39; }) with timeout 5000ms[22m
+[2m  - waiting for getByRole(&#39;heading&#39;, { name: &#39;Manage Orders&#39; })[22m
+</td>
+          <td>Suspected frontend behavior or local frontend configuration; unconfirmed.</td>
+          <td>none</td>
+          <td>none</td>
+          <td><a href="../qa-test-results/artifacts/frontend-staff-flows--FRON-b03d0-status-without-using-Delete-chromium/test-failed-1.png">screenshot</a><br><a href="../qa-test-results/artifacts/frontend-staff-flows--FRON-b03d0-status-without-using-Delete-chromium/error-context.md">error-context</a><br><a href="../qa-test-results/artifacts/frontend-staff-flows--FRON-b03d0-status-without-using-Delete-chromium/trace.zip">trace</a></td>
+        </tr>
+<tr>
+          <td><span class="badge fail">FAIL</span></td>
+          <td>Frontend</td>
+          <td> › chromium › frontend\staff-flows.spec.ts › [FRONTEND] staff menu, categories and order management › Staff category create, edit, and delete work against isolated in-memory fixtures</td>
+          <td>http://localhost:4201/staff/login</td>
+          <td>Category UI CRUD sends expected requests and mutates only a Playwright in-memory fixture, never SQL Server.</td>
+          <td>Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByRole(&#39;heading&#39;, { name: &#39;Categories&#39; })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+[2m  - Expect &quot;toBeVisible&quot; getByRole(&#39;heading&#39;, { name: &#39;Categories&#39; }) with timeout 5000ms[22m
+[2m  - waiting for getByRole(&#39;heading&#39;, { name: &#39;Categories&#39; })[22m
+</td>
+          <td>Suspected frontend behavior or local frontend configuration; unconfirmed.</td>
+          <td>none</td>
+          <td>none</td>
+          <td><a href="../qa-test-results/artifacts/frontend-staff-flows--FRON-8ee74-isolated-in-memory-fixtures-chromium/test-failed-1.png">screenshot</a><br><a href="../qa-test-results/artifacts/frontend-staff-flows--FRON-8ee74-isolated-in-memory-fixtures-chromium/error-context.md">error-context</a><br><a href="../qa-test-results/artifacts/frontend-staff-flows--FRON-8ee74-isolated-in-memory-fixtures-chromium/trace.zip">trace</a></td>
+        </tr></tbody>
       </table>
     </div>
     <footer>For trace playback and the full Playwright UI report, open the sibling playwright-html directory.</footer>

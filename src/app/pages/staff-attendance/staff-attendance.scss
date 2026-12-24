@@ -1,0 +1,98 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f7f2e9;
+  color: #30231d;
+  font-family: Arial, sans-serif;
+}
+
+.attendance-page {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0;
+}
+
+.topbar,
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #8b5e3c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+}
+
+.secondary-button {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1px solid #563b2e;
+  border-radius: 8px;
+  background: transparent;
+  color: #563b2e;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.table-card {
+  overflow-x: auto;
+  border: 1px solid #e5d8c9;
+  border-radius: 14px;
+  background: #fffdf9;
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid #e5d8c9;
+  }
+
+  th {
+    color: #8b5e3c;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.empty-cell,
+.status-text {
+  color: #74675f;
+}
+
+.error-message {
+  color: #a12622;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

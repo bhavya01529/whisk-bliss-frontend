@@ -45,6 +45,66 @@ test.describe('[FRONTEND] customer menu, cart, checkout and orders', () => {
     expect(requestedCategoryIds).toContain('2');
   });
 
+  test('Unavailable menu items are shown in gray and cannot be added to cart', async ({
+    page,
+  }, testInfo) => {
+    annotateExpected(
+      testInfo,
+      'Unavailable items remain visible with a gray treatment and Unavailable label, while available items remain orderable.',
+    );
+    const unavailableItem = {
+      ...qaMenuItems[0],
+      id: 13,
+      name: 'abc',
+      basePrice: 1010,
+      isAvailable: false,
+    };
+    await setCustomerSession(page);
+    await mockLocalApi(page, async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === '/api/menu-items') {
+        await respondJson(route, [...qaMenuItems, unavailableItem]);
+        return;
+      }
+      await route.fulfill({ status: 404, headers: { 'access-control-allow-origin': 'http://localhost:4201' } });
+    });
+
+    await page.goto('/customer/menu');
+
+    await expect(
+      page.getByRole('heading', { name: 'QA Brownie' }),
+    ).toBeVisible();
+    const unavailableCard = page
+      .locator('.menu-card')
+      .filter({ has: page.getByRole('heading', { name: 'abc' }) });
+    await expect(unavailableCard).toBeVisible();
+    await expect(unavailableCard).toHaveClass(/menu-card--unavailable/);
+    await expect(unavailableCard).toHaveCSS(
+      'background-color',
+      'rgb(241, 240, 237)',
+    );
+    await expect(unavailableCard.locator('.availability')).toHaveText('UNAVAILABLE');
+    await expect(unavailableCard.locator('.price')).toHaveText('₹1,010.00');
+    await expect(unavailableCard.locator('.item-content h2')).toHaveCSS(
+      'color',
+      'rgb(105, 104, 101)',
+    );
+    await expect(unavailableCard.locator('.image-fallback')).toHaveCSS(
+      'filter',
+      'grayscale(1)',
+    );
+    await expect(
+      unavailableCard.getByRole('button', { name: 'Unavailable' }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole('button', { name: 'Ready to order' }).first(),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Ready to order' }).first().click();
+    await expect(page).toHaveURL(/\/customer\/cart$/);
+    await expect(page.getByRole('heading', { name: 'QA Brownie' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'abc' })).toHaveCount(0);
+  });
+
   test('Ready to order leads through cart checkout to confirmation', async ({
     page,
   }, testInfo) => {

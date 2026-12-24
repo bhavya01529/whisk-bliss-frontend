@@ -179,6 +179,24 @@ p {
     box-shadow 160ms ease;
 }
 
+.menu-card--unavailable {
+  border-color: #d5d3cf;
+  background: #f1f0ed;
+}
+
+.menu-card--unavailable .food-image img,
+.menu-card--unavailable .image-fallback {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+
+.menu-card--unavailable .item-content h2,
+.menu-card--unavailable .category,
+.menu-card--unavailable .description,
+.menu-card--unavailable .price {
+  color: #696865;
+}
+
 .menu-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 14px 32px rgb(48 35 29 / 10%);
@@ -221,6 +239,11 @@ p {
   color: #276738;
   font-size: 12px;
   font-weight: 700;
+}
+
+.availability--unavailable {
+  background: #e6e5e2;
+  color: #4b4b49;
 }
 
 .image-fallback {
@@ -295,6 +318,10 @@ p {
   font-weight: 700;
 }
 
+.availability-text--unavailable {
+  color: #595957;
+}
+
 .order-button {
   padding: 0;
   border: 0;
@@ -306,6 +333,10 @@ p {
 .order-button:focus-visible {
   outline: 3px solid #d7b99a;
   outline-offset: 3px;
+}
+
+.order-button:disabled {
+  cursor: not-allowed;
 }
 
 .state-card {

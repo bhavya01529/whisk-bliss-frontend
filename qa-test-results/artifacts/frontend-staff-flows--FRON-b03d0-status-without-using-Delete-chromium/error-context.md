@@ -14,77 +14,44 @@
 ```
 Error: expect(locator).toBeVisible() failed
 
-Locator: locator('.order-card').filter({ hasText: 'QA-903' }).getByText('Confirmed', { exact: true })
+Locator: getByRole('heading', { name: 'Manage Orders' })
 Expected: visible
-Error: strict mode violation: locator('.order-card').filter({ hasText: 'QA-903' }).getByText('Confirmed', { exact: true }) resolved to 2 elements:
-    1) <span _ngcontent-ng-c3904631949="" class="status-badge confirmed"> Confirmed </span> aka locator('span').filter({ hasText: 'Confirmed' })
-    2) <option value="Confirmed" _ngcontent-ng-c3904631949="">Confirmed</option> aka getByRole('combobox')
+Timeout: 5000ms
+Error: element(s) not found
 
 Call log:
-  - Expect "toBeVisible" locator('.order-card').filter({ hasText: 'QA-903' }).getByText('Confirmed', { exact: true }) with timeout 5000ms
-  - waiting for locator('.order-card').filter({ hasText: 'QA-903' }).getByText('Confirmed', { exact: true })
+  - Expect "toBeVisible" getByRole('heading', { name: 'Manage Orders' }) with timeout 5000ms
+  - waiting for getByRole('heading', { name: 'Manage Orders' })
 
 ```
 
-# Page snapshot
-
 ```yaml
-- generic [ref=e4]:
-  - generic [ref=e5]:
-    - generic [ref=e6]:
-      - heading "Manage Orders" [level=2] [ref=e7]
-      - paragraph [ref=e8]: View and manage customer orders
-    - button "↻ Refresh" [ref=e9] [cursor=pointer]
-  - generic [ref=e10]: Order QA-903 updated successfully.
-  - generic [ref=e12]:
-    - generic [ref=e13]:
-      - generic [ref=e14]:
-        - heading "QA-903" [level=3] [ref=e15]
-        - text: Jan 1, 2026, 5:30:00 PM
-      - generic [ref=e16]: Confirmed
-    - generic [ref=e17]:
-      - heading "Customer Details" [level=4] [ref=e18]
-      - paragraph [ref=e19]:
-        - strong [ref=e20]: "Name:"
-        - text: QA Customer
-      - paragraph [ref=e21]:
-        - strong [ref=e22]: "Address:"
-        - text: 123 Test Street, Testville, Test State 123456
-      - paragraph [ref=e23]:
-        - strong [ref=e24]: "Order Type:"
-        - text: Delivery
-    - generic [ref=e25]:
-      - heading "Ordered Items" [level=4] [ref=e26]
-      - generic [ref=e27]:
-        - generic [ref=e28]: 1 × QA Brownie
-        - strong [ref=e29]: ₹180.00
-    - generic [ref=e30]:
-      - generic [ref=e31]:
-        - generic [ref=e32]: Subtotal
-        - generic [ref=e33]: ₹180.00
-      - generic [ref=e34]:
-        - generic [ref=e35]: GST
-        - generic [ref=e36]: ₹32.40
-      - generic [ref=e37]:
-        - strong [ref=e38]: Total
-        - strong [ref=e39]: ₹212.40
-    - generic [ref=e40]:
-      - heading "Update Order" [level=4] [ref=e41]
-      - generic [ref=e42]: Status
-      - combobox [ref=e43]:
-        - option "Pending"
-        - option "Confirmed" [selected]
-        - option "Cancelled"
-      - generic [ref=e44]: Staff Notes
-      - textbox "Enter staff notes" [ref=e45]
-      - generic [ref=e46]:
-        - button "Update Order" [active] [ref=e47] [cursor=pointer]
-        - button "Delete Order" [ref=e48] [cursor=pointer]
+- main:
+  - paragraph: WHISK & BLISS
+  - heading "Staff sign in" [level=1]
+  - paragraph: Sign in to view the café menu.
+  - text: Email
+  - textbox "Email":
+    - /placeholder: name@example.com
+  - text: Password
+  - textbox "Password":
+    - /placeholder: Your password
+  - button "Sign in"
+  - paragraph:
+    - text: New here?
+    - link "Create staff account":
+      - /url: "#staff-registration"
 ```
 
 # Test source
 
 ```ts
+  55  |       id: number;
+  56  |       name: string;
+  57  |       description: string | null;
+  58  |       sortOrder: number;
+  59  |       isActive: boolean;
+  60  |     }> = [
   61  |       {
   62  |         id: 901,
   63  |         name: 'QA Bakery',
@@ -179,14 +146,14 @@ Call log:
   152 |     });
   153 | 
   154 |     await page.goto('/staff/orders');
-  155 |     await expect(page.getByRole('heading', { name: 'Manage Orders' })).toBeVisible();
+> 155 |     await expect(page.getByRole('heading', { name: 'Manage Orders' })).toBeVisible();
+      |                                                                        ^ Error: expect(locator).toBeVisible() failed
   156 |     const orderCard = page.locator('.order-card').filter({ hasText: 'QA-903' });
   157 |     await orderCard.getByRole('combobox').selectOption('Confirmed');
   158 |     await orderCard.getByRole('button', { name: 'Update Order' }).click();
   159 |     await expect(page.getByText('Order QA-903 updated successfully.')).toBeVisible();
   160 |     expect(updatePayload).toEqual({ status: 'Confirmed', notes: '' });
-> 161 |     await expect(orderCard.getByText('Confirmed', { exact: true })).toBeVisible();
-      |                                                                     ^ Error: expect(locator).toBeVisible() failed
+  161 |     await expect(orderCard.getByText('Confirmed', { exact: true })).toBeVisible();
   162 |   });
   163 | });
   164 | 

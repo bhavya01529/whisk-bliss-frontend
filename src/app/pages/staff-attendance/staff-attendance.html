@@ -1,0 +1,43 @@
+<main class="attendance-page">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">WHISK &amp; BLISS · STAFF</p>
+      <h1>Attendance</h1>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="secondary-button" routerLink="/staff/menu">Back</a>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <p class="status-text">Loading attendance…</p>
+  } @else if (errorMessage()) {
+    <p class="error-message" role="alert">{{ errorMessage() }}</p>
+  } @else {
+    <div class="table-card">
+      <table class="attendance-table">
+        <thead>
+          <tr>
+            <th scope="col">Staff Name</th>
+            <th scope="col">Check-in Time</th>
+            <th scope="col">Check-out Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track $index) {
+            <tr>
+              <td>{{ row.staffName }}</td>
+              <td>{{ row.checkInTime }}</td>
+              <td>{{ row.checkOutTime }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="empty-cell">No attendance records found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>

@@ -1,39 +1,137 @@
 <main class="login-page">
-  <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
+  <section class="login-card">
     <p class="eyebrow">WHISK & BLISS</p>
-    <h1>Staff sign in</h1>
-    <p class="subtitle">Sign in to view the café menu.</p>
+    <h1>{{ registering() ? 'Create staff account' : 'Staff sign in' }}</h1>
 
-    <label for="email">Email</label>
-    <input
-      id="email"
-      type="email"
-      formControlName="email"
-      autocomplete="username"
-      placeholder="name@example.com"
-    />
-    @if (form.controls.email.touched && form.controls.email.invalid) {
-      <p class="field-error">Enter a valid email address.</p>
+    @if (!registering()) {
+      <p class="subtitle">Sign in to view the café menu.</p>
+      <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          placeholder="name@example.com"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p class="field-error">Enter a valid email address.</p>
+        }
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Your password"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p class="field-error">Password is required.</p>
+        }
+
+        @if (errorMessage()) {
+          <p class="error-message" role="alert">{{ errorMessage() }}</p>
+        }
+
+        <button type="submit" [disabled]="loading()">
+          {{ loading() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+      <p class="register-link">
+        New here?
+        <a href="#staff-registration" (click)="showRegistration($event)">
+          Create staff account
+        </a>
+      </p>
+    } @else {
+      <p class="subtitle">Enter your details to create a staff account.</p>
+      <form
+        class="registration-form"
+        [formGroup]="registrationForm"
+        (ngSubmit)="createStaffAccount()"
+      >
+        <label for="displayName">Full name</label>
+        <input
+          id="displayName"
+          type="text"
+          formControlName="displayName"
+          autocomplete="name"
+          placeholder="Your full name"
+        />
+        @if (
+          registrationForm.controls.displayName.touched &&
+          registrationForm.controls.displayName.invalid
+        ) {
+          <p class="field-error">Full name is required.</p>
+        }
+
+        <label for="registrationEmail">Email</label>
+        <input
+          id="registrationEmail"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="name@example.com"
+        />
+        @if (
+          registrationForm.controls.email.touched &&
+          registrationForm.controls.email.invalid
+        ) {
+          <p class="field-error">Enter a valid email address.</p>
+        }
+
+        <label for="phoneNumber">Phone number</label>
+        <input
+          id="phoneNumber"
+          type="tel"
+          formControlName="phoneNumber"
+          autocomplete="tel"
+          placeholder="Your phone number"
+        />
+        @if (
+          registrationForm.controls.phoneNumber.touched &&
+          registrationForm.controls.phoneNumber.invalid
+        ) {
+          <p class="field-error">Phone number is required.</p>
+        }
+
+        <label for="registrationPassword">Password</label>
+        <input
+          id="registrationPassword"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          placeholder="Create a password"
+        />
+        @if (
+          registrationForm.controls.password.touched &&
+          registrationForm.controls.password.invalid
+        ) {
+          <p class="field-error">Password is required.</p>
+        }
+
+        @if (registrationError()) {
+          <p class="error-message" role="alert">{{ registrationError() }}</p>
+        }
+        @if (registrationMessage()) {
+          <p class="success-message" role="status">
+            {{ registrationMessage() }}
+          </p>
+        }
+
+        <button type="submit" [disabled]="registrationLoading()">
+          {{
+            registrationLoading()
+              ? 'Creating account…'
+              : 'Create staff account'
+          }}
+        </button>
+      </form>
+      <p class="register-link">
+        Already have an account?
+        <a href="#staff-sign-in" (click)="showLogin($event)">Back to sign in</a>
+      </p>
     }
-
-    <label for="password">Password</label>
-    <input
-      id="password"
-      type="password"
-      formControlName="password"
-      autocomplete="current-password"
-      placeholder="Your password"
-    />
-    @if (form.controls.password.touched && form.controls.password.invalid) {
-      <p class="field-error">Password is required.</p>
-    }
-
-    @if (errorMessage()) {
-      <p class="error-message" role="alert">{{ errorMessage() }}</p>
-    }
-
-    <button type="submit" [disabled]="loading()">
-      {{ loading() ? 'Signing in…' : 'Sign in' }}
-    </button>
-  </form>
+  </section>
 </main>

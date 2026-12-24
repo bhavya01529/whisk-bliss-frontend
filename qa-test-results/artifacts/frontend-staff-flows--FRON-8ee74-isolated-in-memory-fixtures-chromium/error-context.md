@@ -14,57 +14,48 @@
 ```
 Error: expect(locator).toBeVisible() failed
 
-Locator: getByText('QA Beverages')
+Locator: getByRole('heading', { name: 'Categories' })
 Expected: visible
 Timeout: 5000ms
 Error: element(s) not found
 
 Call log:
-  - Expect "toBeVisible" getByText('QA Beverages') with timeout 5000ms
-  - waiting for getByText('QA Beverages')
+  - Expect "toBeVisible" getByRole('heading', { name: 'Categories' }) with timeout 5000ms
+  - waiting for getByRole('heading', { name: 'Categories' })
 
 ```
 
 ```yaml
 - main:
-  - paragraph: WHISK & BLISS · STAFF
-  - heading "Categories" [level=1]
-  - navigation:
-    - link "Back to menu":
-      - /url: /staff/menu
-    - button "Add category"
-  - alert: Could not save the category.
-  - heading "Update category" [level=2]
-  - text: Category name
-  - textbox "Category name": QA Beverages
-  - text: Description (optional)
-  - textbox "Description (optional)"
-  - text: Display order
-  - spinbutton "Display order": "0"
-  - checkbox "Active (available in menu item dropdown)" [checked]
-  - text: Active (available in menu item dropdown)
-  - button "Save changes"
-  - button "Cancel"
-  - region "Category list":
-    - article:
-      - paragraph: Order 1 · ID 901
-      - heading "QA Bakery" [level=2]
-      - paragraph: Test category
-      - paragraph: Active
-      - button "Edit"
-      - button "Delete"
-    - article:
-      - paragraph: Order 0 · ID 902
-      - heading "QA Drinks" [level=2]
-      - paragraph: No description
-      - paragraph: Active
-      - button "Edit"
-      - button "Delete"
+  - paragraph: WHISK & BLISS
+  - heading "Staff sign in" [level=1]
+  - paragraph: Sign in to view the café menu.
+  - text: Email
+  - textbox "Email":
+    - /placeholder: name@example.com
+  - text: Password
+  - textbox "Password":
+    - /placeholder: Your password
+  - button "Sign in"
+  - paragraph:
+    - text: New here?
+    - link "Create staff account":
+      - /url: "#staff-registration"
 ```
 
 # Test source
 
 ```ts
+  7   |   setStaffSession,
+  8   |   test,
+  9   | } from '../support/qa-fixtures';
+  10  | 
+  11  | test.describe('[FRONTEND] staff menu, categories and order management', () => {
+  12  |   test('Staff menu form validates missing fields and links to orders', async ({
+  13  |     page,
+  14  |   }, testInfo) => {
+  15  |     annotateExpected(
+  16  |       testInfo,
   17  |       'The staff menu renders, its create form validates locally, and Manage Orders navigates to the order page.',
   18  |     );
   19  |     await setStaffSession(page);
@@ -155,7 +146,8 @@ Call log:
   104 |     });
   105 | 
   106 |     await page.goto('/staff/categories');
-  107 |     await expect(page.getByRole('heading', { name: 'Categories' })).toBeVisible();
+> 107 |     await expect(page.getByRole('heading', { name: 'Categories' })).toBeVisible();
+      |                                                                     ^ Error: expect(locator).toBeVisible() failed
   108 |     await page.getByRole('button', { name: 'Add category' }).click();
   109 |     await page.getByLabel('Category name').fill('QA Drinks');
   110 |     await page.getByRole('button', { name: 'Create category' }).click();
@@ -165,8 +157,7 @@ Call log:
   114 |     await categoryCard.getByRole('button', { name: 'Edit' }).click();
   115 |     await page.getByLabel('Category name').fill('QA Beverages');
   116 |     await page.getByRole('button', { name: 'Save changes' }).click();
-> 117 |     await expect(page.getByText('QA Beverages')).toBeVisible();
-      |                                                  ^ Error: expect(locator).toBeVisible() failed
+  117 |     await expect(page.getByText('QA Beverages')).toBeVisible();
   118 | 
   119 |     const updatedCard = page.locator('.category-card').filter({ hasText: 'QA Beverages' });
   120 |     await updatedCard.getByRole('button', { name: 'Delete' }).click();

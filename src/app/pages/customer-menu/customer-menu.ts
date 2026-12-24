@@ -115,6 +115,10 @@ export class CustomerMenuPage implements OnInit {
   }
 
   protected addToCart(item: CustomerMenuItem): void {
+    if (!item.isAvailable || !item.isActive) {
+      return;
+    }
+
     this.cart.addItem(item);
     void this.router.navigateByUrl('/customer/cart');
   }

@@ -91,13 +91,16 @@
         <p>
           {{ selectedCategoryId() === null
             ? 'Please check back soon for today’s selection.'
-            : 'There are no available dishes in this category right now.' }}
+            : 'There are no dishes in this category right now.' }}
         </p>
       </div>
     } @else {
-      <section class="menu-grid" aria-label="Available food items">
+      <section class="menu-grid" aria-label="Menu items">
         @for (item of items(); track item.id) {
-          <article class="menu-card">
+          <article
+            class="menu-card"
+            [class.menu-card--unavailable]="!item.isAvailable || !item.isActive"
+          >
             <div class="food-image">
               @if (item.imageUrl && !unavailableImageIds().has(item.id)) {
                 <img
@@ -124,7 +127,12 @@
                   <small>Image unavailable</small>
                 </div>
               }
-              <span class="availability">Available</span>
+              <span
+                class="availability"
+                [class.availability--unavailable]="!item.isAvailable || !item.isActive"
+              >
+                {{ item.isAvailable && item.isActive ? 'Available' : 'UNAVAILABLE' }}
+              </span>
             </div>
             <div class="item-content">
               <p class="category">{{ item.categoryName ?? 'Our kitchen' }}</p>
@@ -145,7 +153,13 @@
                     Ready to order
                   </button>
                 } @else {
-                  <span class="availability-text">Unavailable</span>
+                  <button
+                    type="button"
+                    class="availability-text availability-text--unavailable order-button"
+                    disabled
+                  >
+                    Unavailable
+                  </button>
                 }
               </div>
             </div>
