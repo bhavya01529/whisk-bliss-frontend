@@ -119,7 +119,7 @@ export class CustomerMenuPage implements OnInit {
       return;
     }
 
-    this.cart.addItem(item);
+    if (!this.cart.addItem(item)) return;
     void this.router.navigateByUrl('/customer/cart');
   }
 

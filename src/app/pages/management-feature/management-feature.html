@@ -1,0 +1,19 @@
+<section class="feature-page" aria-labelledby="feature-title">
+  <p class="eyebrow">MANAGEMENT WORKSPACE</p>
+  <h1 id="feature-title">{{ content().title }}</h1>
+  @if (section() === 'profile') {
+    @if (access | async; as identity) {
+      <section class="profile-card"><span class="profile-mark">{{ identity.displayName.slice(0,1).toUpperCase() }}</span><div><p class="profile-name">{{ identity.displayName }}</p><p class="profile-id">Staff ID: {{ identity.staffId }}</p><p class="profile-roles">{{ identity.roles.join(' · ') }}</p></div><div class="permission-list"><h2>Permissions</h2>@for (permission of identity.permissions; track permission) { <span>{{ permission }}</span> }</div></section>
+    }
+  } @else if (section() === 'production') {
+    <section class="module-intro"><span class="feature-icon" aria-hidden="true">✳</span><p>{{ content().detail }}</p></section>
+    <div class="workboard"><article><p class="column-label">01 · QUEUE</p><h2>Pending production</h2><div class="empty-column">No live task data</div></article><article><p class="column-label">02 · IN PROGRESS</p><h2>Active production</h2><div class="empty-column">No live task data</div></article><article><p class="column-label">03 · QUALITY</p><h2>Ready for review</h2><div class="empty-column">No live task data</div></article></div>
+    <section class="schedule-panel"><div><p class="column-label">SCHEDULE</p><h2>Preparation timeline</h2><p>{{ content().detail }}</p></div><div class="timeline-empty"><span></span><span></span><span></span><span></span><small>Timeline will appear when production schedule APIs are connected.</small></div></section>
+  } @else if (section() === 'inventory') {
+    <section class="module-intro"><span class="feature-icon" aria-hidden="true">◌</span><p>{{ content().detail }}</p></section>
+    <div class="inventory-placeholder"><h2>Stock catalogue integration</h2><p>The following are ingredient categories for the future inventory workflow. They are labels only; no stock amounts or low-stock status are being shown.</p><div class="ingredient-list"><span>Flour</span><span>Sugar</span><span>Chocolate</span><span>Cream</span><span>Packaging</span></div><div class="empty-column">No inventory records loaded</div></div>
+  } @else if (section() === 'delivery') {
+    <section class="module-intro"><span class="feature-icon" aria-hidden="true">↗</span><p>{{ content().detail }}</p></section>
+    <div class="delivery-grid"><article><p class="column-label">OWN DELIVERY</p><h2>Delivery staff</h2><div class="empty-column">Assigned deliveries are unavailable</div></article><article><p class="column-label">PARTNER DELIVERY</p><h2>Third-party partners</h2><div class="empty-column">Partner assignments are unavailable</div></article></div>
+  } @else { <section class="empty-feature"><span class="feature-icon" aria-hidden="true">✳</span><p>{{ content().detail }}</p><a routerLink="/management/dashboard">Back to dashboard <span aria-hidden="true">→</span></a></section> }
+</section>

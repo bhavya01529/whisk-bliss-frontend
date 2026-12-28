@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 // import {
 //   StaffAuthService,
 //   type StaffRegistrationResponse,
@@ -60,7 +60,7 @@ function getRegistrationErrorMessage(error: unknown): string {
 
 @Component({
   selector: 'app-staff-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './staff-login.html',
   styleUrl: './staff-login.scss',
 })
@@ -74,6 +74,38 @@ export class StaffLoginPage {
   protected readonly registrationLoading = signal(false);
   protected readonly registrationError = signal('');
   protected readonly registrationMessage = signal('');
+  protected readonly resetMode = signal(false);
+  protected readonly resetRequested = signal(false);
+  protected readonly resetComplete = signal(false);
+  protected readonly resetLoading = signal(false);
+  protected readonly resetMessage = signal('');
+  protected readonly resetError = signal('');
+
+  protected readonly resetRequestForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+  });
+
+  protected readonly resetConfirmForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+    token: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(40), Validators.maxLength(64)],
+    }),
+    newPassword: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(10), Validators.maxLength(128)],
+    }),
+    confirmPassword: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+  });
 
   protected readonly form = new FormGroup({
     email: new FormControl('', {
@@ -105,6 +137,8 @@ export class StaffLoginPage {
     }),
   });
 
+  // Legacy registration state is retained, but the public registration link is intentionally
+  // not rendered: employee accounts are created from the authorized management panel.
   protected showRegistration(event: Event): void {
     event.preventDefault();
     this.registrationError.set('');
@@ -117,6 +151,74 @@ export class StaffLoginPage {
     this.registrationError.set('');
     this.registrationMessage.set('');
     this.registering.set(false);
+  }
+
+  protected openPasswordReset(): void {
+    this.resetMode.set(true);
+    this.resetRequested.set(false);
+    this.resetComplete.set(false);
+    this.resetMessage.set('');
+    this.resetError.set('');
+    this.resetRequestForm.patchValue({ email: this.form.controls.email.value.trim() });
+  }
+
+  protected closePasswordReset(): void {
+    this.resetMode.set(false);
+    this.resetRequested.set(false);
+    this.resetComplete.set(false);
+    this.resetMessage.set('');
+    this.resetError.set('');
+  }
+
+  protected requestPasswordReset(): void {
+    this.resetError.set('');
+    this.resetMessage.set('');
+    if (this.resetRequestForm.invalid) {
+      this.resetRequestForm.markAllAsTouched();
+      return;
+    }
+
+    const email = this.resetRequestForm.controls.email.value.trim();
+    this.resetLoading.set(true);
+    this.auth.requestPasswordReset(email).subscribe({
+      next: (response) => {
+        this.resetConfirmForm.patchValue({ email });
+        this.resetRequested.set(true);
+        this.resetMessage.set(response.message);
+        this.resetLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.resetError.set(getLoginErrorMessage(error));
+        this.resetLoading.set(false);
+      },
+    });
+  }
+
+  protected confirmPasswordReset(): void {
+    this.resetError.set('');
+    this.resetMessage.set('');
+    this.resetConfirmForm.markAllAsTouched();
+    if (this.resetConfirmForm.invalid) return;
+
+    const { email, token, newPassword, confirmPassword } =
+      this.resetConfirmForm.getRawValue();
+    if (newPassword !== confirmPassword) {
+      this.resetError.set('The passwords do not match.');
+      return;
+    }
+
+    this.resetLoading.set(true);
+    this.auth.confirmPasswordReset(email.trim(), token.trim(), newPassword).subscribe({
+      next: (response) => {
+        this.resetComplete.set(true);
+        this.resetMessage.set(response.message);
+        this.resetLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.resetError.set(getLoginErrorMessage(error));
+        this.resetLoading.set(false);
+      },
+    });
   }
 
   protected submit(): void {
@@ -133,7 +235,7 @@ export class StaffLoginPage {
     this.auth.login(email, password).subscribe({
       next: () => {
         this.loading.set(false);
-        void this.router.navigateByUrl('/staff/menu');
+        void this.router.navigateByUrl('/staff/dashboard');
       },
       error: (error: unknown) => {
         this.loading.set(false);

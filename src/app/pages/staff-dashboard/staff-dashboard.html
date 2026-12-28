@@ -1,0 +1,10 @@
+<main class="staff-workspace">
+  <header class="staff-topbar"><a class="brand" routerLink="/"><span class="brand-mark">W</span> WHISK <em>&amp; BLISS</em></a><button type="button" class="sign-out" (click)="logout()">Sign out</button></header>
+  <section class="welcome"><p class="eyebrow">STAFF WORKSPACE · {{ primaryRole() }}</p><h1>Welcome, {{ staff()?.displayName }}.</h1><p>Your staff workspace is separate from the management panel.</p></section>
+  @if (!staff()) { <section class="work-card"><p>Please sign in again to load your staff role.</p><a routerLink="/staff/login">Staff sign in</a></section> }
+  @else {
+    <section class="work-card"><div class="work-icon" aria-hidden="true">✳</div><div><p class="eyebrow">YOUR ROLE</p><h2>{{ workTitle() }}</h2><p class="work-description">{{ workDescription() }}</p>@if (canOpenOrders()) { <a class="primary-button" routerLink="/staff/orders">Open order desk <span aria-hidden="true">→</span></a> }</div></section>
+    <section class="role-summary"><h2>Assigned access</h2>@for (role of roles(); track role) { <span>{{ role }}</span> } @if (!roles().length) { <p>No role assignments were returned with this login. Sign out and sign in again after an administrator assigns your role.</p> }</section>
+    @if (hasUnavailableRole()) { <p class="integration-note">Your role is recognized. The backend does not yet provide the task or delivery endpoint needed to show assigned work here.</p> }
+  }
+</main>

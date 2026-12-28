@@ -47,6 +47,19 @@ describe('CustomerCartService', () => {
     expect(cart.items()).toEqual([]);
   });
 
+  it('does not add or increase unavailable products and refreshes stale cart details', () => {
+    const available = product(1, 100);
+    cart.addItem(available);
+    cart.increaseQuantity(1);
+    cart.refreshFromCatalog([{ ...available, basePrice: 125, isAvailable: false }]);
+
+    expect(cart.items()[0].quantity).toBe(2);
+    expect(cart.items()[0].product.basePrice).toBe(125);
+    expect(cart.addItem({ ...available, isAvailable: false })).toBe(false);
+    cart.increaseQuantity(1);
+    expect(cart.items()[0].quantity).toBe(2);
+  });
+
   it('calculates subtotal, tax and total and clears the cart', () => {
     cart.addItem(product(1, 100));
     cart.increaseQuantity(1);

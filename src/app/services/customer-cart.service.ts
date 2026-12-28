@@ -29,7 +29,9 @@ export class CustomerCartService {
   });
   readonly total = computed(() => this.subtotal() + this.tax());
 
-  addItem(product: CustomerMenuItem): void {
+  addItem(product: CustomerMenuItem): boolean {
+    if (!product.isAvailable || !product.isActive) return false;
+
     this.itemsState.update((items) => {
       const existing = items.find((item) => item.product.id === product.id);
       if (existing) {
@@ -40,14 +42,29 @@ export class CustomerCartService {
 
       return [...items, { product, quantity: 1 }];
     });
+    return true;
   }
 
   increaseQuantity(productId: number): void {
     this.itemsState.update((items) =>
       items.map((item) =>
-        item.product.id === productId ? { ...item, quantity: item.quantity + 1 } : item,
+        item.product.id === productId && item.product.isAvailable && item.product.isActive
+          ? { ...item, quantity: item.quantity + 1 }
+          : item,
       ),
     );
+  }
+
+  refreshFromCatalog(catalog: CustomerMenuItem[]): void {
+    const latestById = new Map(catalog.map((product) => [product.id, product]));
+    this.itemsState.update((items) => items.map((item) => ({
+      ...item,
+      product: latestById.get(item.product.id) ?? {
+        ...item.product,
+        isAvailable: false,
+        isActive: false,
+      },
+    })));
   }
 
   decreaseQuantity(productId: number): void {

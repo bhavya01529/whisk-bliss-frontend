@@ -10,9 +10,11 @@
       <button type="button" class="primary-button" routerLink="/staff/orders">
         Manage Orders
       </button>
-      <button type="button" class="primary-button" (click)="startCreate()">
-        Add menu item
-      </button>
+      @if (canManageMenu) {
+        <button type="button" class="primary-button" (click)="startCreate()">
+          Add menu item
+        </button>
+      }
       <button type="button" class="primary-button" routerLink="/staff/orders">
         Manage orders
       </button> 
@@ -29,7 +31,7 @@
     <p class="error-message" role="alert">{{ errorMessage() }}</p>
   }
 
-  @if (formOpen()) {
+  @if (formOpen() && canManageMenu) {
     <form class="item-form" [formGroup]="form" (ngSubmit)="save()">
       <h2>{{ editingId() === null ? 'Create menu item' : 'Update menu item' }}</h2>
 
@@ -147,19 +149,6 @@
       <h1>Menu items</h1>
     </div>
 
-    <div class="topbar-actions">
-      <a class="secondary-button" routerLink="/staff/categories">Manage categories</a>
-            <a class="secondary-button" routerLink="/staff/attendance">Attendance</a>
-      <a class="primary-button" routerLink="/staff/orders">
-        Manage Orders
-      </a>
-      <button type="button" class="primary-button" (click)="startCreate()">
-        Add menu item
-      </button>
-      <button type="button" class="logout-button" (click)="logout()">
-        Sign out
-      </button>
-    </div>
   </header>
 
   @if (successMessage()) {
@@ -169,7 +158,7 @@
     <p class="error-message" role="alert">{{ errorMessage() }}</p>
   }
 
-  @if (formOpen()) {
+  @if (formOpen() && canManageMenu) {
     <form class="item-form" [formGroup]="form" (ngSubmit)="save()">
       <h2>{{ editingId() === null ? 'Create menu item' : 'Update menu item' }}</h2>
 
@@ -209,14 +198,21 @@
         </label>
 
         <label>
-          Image URL (optional)
+          Product image URL (optional)
           <input type="url" maxlength="2048" formControlName="imageUrl" />
+          <small>Paste a public image URL. The existing API stores this as the product image URL.</small>
+          @if (form.controls.imageUrl.touched && form.controls.imageUrl.invalid) {
+            <span class="field-error">The image URL must be 2048 characters or fewer.</span>
+          }
         </label>
       </div>
 
       <label>
         Description (optional)
         <textarea rows="3" maxlength="1000" formControlName="description"></textarea>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <span class="field-error">Description must be 1000 characters or fewer.</span>
+        }
       </label>
 
       <div class="checkbox-row">
@@ -256,22 +252,32 @@
             <p class="description">{{ item.description ?? 'No description' }}</p>
             <p class="price">{{ item.basePrice | currency: 'INR' }}</p>
             <p class="status">
-              {{ item.isActive && item.isAvailable ? 'Available' : 'Not available' }} 
+              {{ item.isActive && item.isAvailable ? 'Available' : 'Currently Unavailable' }}
             </p>
 
-            <div class="item-actions">
-              <button type="button" class="secondary-button" (click)="startEdit(item)">
-                Edit
-              </button>
-              <button
-                type="button"
-                class="delete-button"
-                [disabled]="deletingId() === item.id || !item.isActive || !item.isAvailable" 
-                (click)="deleteItem(item)"
-              >
-                {{ deletingId() === item.id ? 'Deleting…' : 'Delete' }}
-              </button>
-            </div>
+            @if (canManageMenu) {
+              <div class="item-actions">
+                <button type="button" class="secondary-button" (click)="startEdit(item)">
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="secondary-button"
+                  [disabled]="availabilityUpdatingId() === item.id || !item.isActive"
+                  (click)="changeAvailability(item)"
+                >
+                  {{ availabilityUpdatingId() === item.id ? 'Saving…' : item.isAvailable ? 'Mark unavailable' : 'Mark available' }}
+                </button>
+                <button
+                  type="button"
+                  class="delete-button"
+                  [disabled]="deletingId() === item.id"
+                  (click)="deleteItem(item)"
+                >
+                  {{ deletingId() === item.id ? 'Deleting…' : 'Delete' }}
+                </button>
+              </div>
+            }
           </div>
         </article>
       }

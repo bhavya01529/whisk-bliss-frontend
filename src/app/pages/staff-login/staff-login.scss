@@ -108,3 +108,17 @@ button:disabled {
   font-weight: 700;
   text-underline-offset: 3px;
 }
+
+.text-link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #563b2e;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.register-link { font-size: 12px; line-height: 1.6; }

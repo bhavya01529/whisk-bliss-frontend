@@ -1,10 +1,49 @@
 <main class="login-page">
   <section class="login-card">
     <p class="eyebrow">WHISK & BLISS</p>
-    <h1>{{ registering() ? 'Create staff account' : 'Staff sign in' }}</h1>
+    <h1>{{ resetMode() ? 'Reset staff password' : registering() ? 'Create staff account' : 'Staff sign in' }}</h1>
 
-    @if (!registering()) {
-      <p class="subtitle">Sign in to view the café menu.</p>
+    @if (resetMode()) {
+      <p class="subtitle">Reset your staff account password using the one-time token sent to your registered email.</p>
+
+      @if (resetComplete()) {
+        <p class="success-message" role="status">{{ resetMessage() }}</p>
+        <button type="button" (click)="closePasswordReset()">Back to sign in</button>
+      } @else if (!resetRequested()) {
+        <form class="login-form" [formGroup]="resetRequestForm" (ngSubmit)="requestPasswordReset()">
+          <label for="resetEmail">Registered email</label>
+          <input id="resetEmail" type="email" formControlName="email" autocomplete="email" />
+          @if (resetRequestForm.controls.email.touched && resetRequestForm.controls.email.invalid) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+          @if (resetError()) { <p class="error-message" role="alert">{{ resetError() }}</p> }
+          <button type="submit" [disabled]="resetLoading()">{{ resetLoading() ? 'Sending…' : 'Send reset token' }}</button>
+        </form>
+      } @else {
+        <p class="success-message" role="status">{{ resetMessage() }}</p>
+        <form class="login-form" [formGroup]="resetConfirmForm" (ngSubmit)="confirmPasswordReset()">
+          <label for="resetToken">One-time reset token</label>
+          <input id="resetToken" type="text" formControlName="token" autocomplete="one-time-code" />
+          @if (resetConfirmForm.controls.token.touched && resetConfirmForm.controls.token.invalid) {
+            <p class="field-error">Paste the complete reset token from your email.</p>
+          }
+          <label for="newStaffPassword">New password</label>
+          <input id="newStaffPassword" type="password" formControlName="newPassword" autocomplete="new-password" />
+          @if (resetConfirmForm.controls.newPassword.touched && resetConfirmForm.controls.newPassword.invalid) {
+            <p class="field-error">Use a password between 10 and 128 characters.</p>
+          }
+          <label for="confirmStaffPassword">Confirm new password</label>
+          <input id="confirmStaffPassword" type="password" formControlName="confirmPassword" autocomplete="new-password" />
+          @if (resetError()) { <p class="error-message" role="alert">{{ resetError() }}</p> }
+          <button type="submit" [disabled]="resetLoading()">{{ resetLoading() ? 'Updating…' : 'Reset password' }}</button>
+        </form>
+      }
+
+      @if (!resetComplete()) {
+        <p class="register-link"><button class="text-link" type="button" (click)="closePasswordReset()">Back to sign in</button></p>
+      }
+    } @else if (!registering()) {
+      <p class="subtitle">Sign in to open your role-based staff workspace.</p>
       <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
         <label for="email">Email</label>
         <input
@@ -38,12 +77,8 @@
           {{ loading() ? 'Signing in…' : 'Sign in' }}
         </button>
       </form>
-      <p class="register-link">
-        New here?
-        <a href="#staff-registration" (click)="showRegistration($event)">
-          Create staff account
-        </a>
-      </p>
+      <p class="register-link">Staff accounts are created by management. <a routerLink="/management/login">Management sign in</a></p>
+      <p class="register-link"><button class="text-link" type="button" (click)="openPasswordReset()">Forgot password?</button></p>
     } @else {
       <p class="subtitle">Enter your details to create a staff account.</p>
       <form

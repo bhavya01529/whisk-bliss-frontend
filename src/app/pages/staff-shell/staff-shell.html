@@ -1,0 +1,45 @@
+<div class="staff-layout">
+  <aside class="sidebar" [class.sidebar--open]="navOpen()">
+    <a class="brand" routerLink="/staff/dashboard" (click)="closeNav()">
+      <span class="brand-mark">W</span>
+      <span>WHISK <em>&amp; BLISS</em><small>STAFF PORTAL</small></span>
+    </a>
+
+    <p class="nav-label">WORKSPACE</p>
+    <nav aria-label="Staff navigation">
+      @for (link of links(); track link.href) {
+        <a
+          class="nav-link"
+          [routerLink]="link.href"
+          routerLinkActive="nav-link--active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeNav()"
+        >
+          <span aria-hidden="true">{{ link.label === 'Dashboard' ? '⌂' : link.label === 'Menu / Products' ? '▤' : link.label === 'Add Product' ? '+' : link.label === 'Categories' ? '◫' : link.label === 'Orders' ? '◎' : '○' }}</span>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="staff-mini-profile">
+        <span class="avatar">{{ staff?.displayName?.slice(0, 1) ?? 'S' }}</span>
+        <span><strong>{{ staff?.displayName ?? 'Staff member' }}</strong><small>{{ staff?.staffId ?? '' }}</small></span>
+      </div>
+      <button class="logout-link" type="button" (click)="logout()"><span aria-hidden="true">↪</span> Sign out</button>
+    </div>
+  </aside>
+
+  @if (navOpen()) {
+    <button class="nav-backdrop" type="button" aria-label="Close navigation" (click)="closeNav()"></button>
+  }
+
+  <div class="main-column">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" (click)="toggleNav()" aria-label="Toggle navigation">☰</button>
+      <span class="topbar-title">STAFF WORKSPACE</span>
+      <a class="topbar-profile" routerLink="/staff/profile">{{ staff?.displayName ?? 'Staff' }}</a>
+    </header>
+    <main class="page-content"><router-outlet /></main>
+  </div>
+</div>

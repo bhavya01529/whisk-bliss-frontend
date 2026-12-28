@@ -1,11 +1,12 @@
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CustomerAuthService } from '../../services/customer-auth.service';
 import { CustomerCartService } from '../../services/customer-cart.service';
 import { CustomerOrdersService } from '../../services/customer-orders.service';
+import { CustomerMenuService } from '../../services/customer-menu.service';
 import type { CustomerProfile } from '../../services/customer-auth.service';
 
 function orderErrorMessage(error: unknown): string {
@@ -36,6 +37,7 @@ export class CustomerCartPage implements OnInit {
   private readonly auth = inject(CustomerAuthService);
   private readonly cart = inject(CustomerCartService);
   private readonly orders = inject(CustomerOrdersService);
+  private readonly menu = inject(CustomerMenuService);
   private readonly router = inject(Router);
 
   protected readonly cartItems = this.cart.items;
@@ -46,6 +48,11 @@ export class CustomerCartPage implements OnInit {
   protected readonly profileError = signal('');
   protected readonly orderError = signal('');
   protected readonly submitting = signal(false);
+  protected readonly catalogLoading = signal(true);
+  protected readonly catalogError = signal('');
+  protected readonly hasUnavailableProducts = computed(() =>
+    this.cartItems().some(({ product }) => !product.isAvailable || !product.isActive),
+  );
 
   protected readonly form = new FormGroup({
     fullName: new FormControl('', {
@@ -105,6 +112,26 @@ export class CustomerCartPage implements OnInit {
   private profile: CustomerProfile | null = null;
 
   ngOnInit(): void {
+    if (this.cartItems().length > 0) {
+      this.menu.getMenuItems().subscribe({
+        next: (products) => {
+          this.cart.refreshFromCatalog(products);
+          this.catalogLoading.set(false);
+        },
+        error: (error: unknown) => {
+          if (error instanceof HttpErrorResponse && error.status === 401) {
+            this.auth.clearSession();
+            void this.router.navigateByUrl('/customer/login');
+            return;
+          }
+          this.catalogError.set('We could not refresh product availability. Try again before checkout.');
+          this.catalogLoading.set(false);
+        },
+      });
+    } else {
+      this.catalogLoading.set(false);
+    }
+
     if (this.cartItems().length === 0) {
       this.profileLoading.set(false);
       return;
@@ -154,6 +181,15 @@ export class CustomerCartPage implements OnInit {
     this.orderError.set('');
     this.form.markAllAsTouched();
 
+    if (this.catalogLoading() || this.catalogError()) {
+      this.orderError.set(this.catalogError() || 'Checking current product availability…');
+      return;
+    }
+    if (this.hasUnavailableProducts()) {
+      this.orderError.set('Remove currently unavailable products from your cart before checkout.');
+      return;
+    }
+
     if (this.form.invalid || !this.profile || this.cartItems().length === 0 || this.submitting()) {
       return;
     }
@@ -200,6 +236,11 @@ export class CustomerCartPage implements OnInit {
 
           this.orderError.set(orderErrorMessage(error));
           this.submitting.set(false);
+          if (error instanceof HttpErrorResponse && error.status === 409) {
+            this.menu.getMenuItems().subscribe({
+              next: (products) => this.cart.refreshFromCatalog(products),
+            });
+          }
         },
       });
   }

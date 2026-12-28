@@ -1,0 +1,28 @@
+<div class="management-frame">
+  <button class="nav-scrim" [class.nav-scrim--visible]="navOpen()" type="button" aria-label="Close navigation" (click)="closeNav()"></button>
+  <aside class="sidebar" [class.sidebar--open]="navOpen()" aria-label="Management navigation">
+    <a class="brand" routerLink="/management/dashboard" (click)="closeNav()">
+      <span class="brand-mark">W</span><span>WHISK <em>&amp; BLISS</em><small>MANAGEMENT</small></span>
+    </a>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="sidebar-nav">
+      @for (item of links(); track item.href) {
+        <a [routerLink]="item.href" routerLinkActive="nav-link--active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeNav()">
+          <span class="nav-dot" aria-hidden="true"></span>{{ item.label }}
+        </a>
+      }
+    </nav>
+    <div class="sidebar-footer"><span class="online-dot"></span> Secure staff workspace</div>
+  </aside>
+
+  <div class="main-column">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" [attr.aria-expanded]="navOpen()" aria-label="Toggle navigation" (click)="toggleNav()">☰</button>
+      <div class="topbar-title"><span>Management panel</span><small>Whisk &amp; Bliss operations</small></div>
+      @if (access(); as identity) {
+        <div class="account-area"><span class="role-pill">{{ identity.roles.join(' · ') }}</span><span class="avatar" aria-hidden="true">{{ identity.displayName.slice(0, 1).toUpperCase() }}</span><span class="account-name">{{ identity.displayName }}</span><button type="button" class="sign-out" (click)="logout()">Sign out</button></div>
+      } @else { <span class="topbar-loading">Loading account…</span> }
+    </header>
+    <main class="page-content"><router-outlet /></main>
+  </div>
+</div>

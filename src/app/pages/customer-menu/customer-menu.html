@@ -131,7 +131,7 @@
                 class="availability"
                 [class.availability--unavailable]="!item.isAvailable || !item.isActive"
               >
-                {{ item.isAvailable && item.isActive ? 'Available' : 'UNAVAILABLE' }}
+                {{ item.isAvailable && item.isActive ? 'Available' : 'Currently Unavailable' }}
               </span>
             </div>
             <div class="item-content">
@@ -158,7 +158,7 @@
                     class="availability-text availability-text--unavailable order-button"
                     disabled
                   >
-                    Unavailable
+                    Currently Unavailable
                   </button>
                 }
               </div>

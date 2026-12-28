@@ -43,13 +43,31 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
+                "maximumWarning": "7kB",
                   "maximumError": "8kB"
                 }
               ],
               "outputHashing": "all"
             },
             "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "customer": {
+              "outputPath": "dist/whisk-bliss-customer",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/app.routes.ts",
+                  "with": "src/app/app.routes.customer.ts"
+                }
+              ]
+            },
+            "staff": {
+              "outputPath": "dist/whisk-bliss-staff",
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
@@ -67,14 +85,16 @@
               "buildTarget": "whisk-bliss:build:development"
             },
             "staff": {
-              "buildTarget": "whisk-bliss:build:development",
-              "port": 4200,
+              "buildTarget": "whisk-bliss:build:staff",
+              "port": 61684,
               "servePath": "/",
-              "open": false
+              "open": false,
+              "prebundle": false
             },
             "customer": {
-              "buildTarget": "whisk-bliss:build:development",
-              "port": 4201
+              "buildTarget": "whisk-bliss:build:customer",
+              "port": 4201,
+              "prebundle": false
             }
           },
           "defaultConfiguration": "development"

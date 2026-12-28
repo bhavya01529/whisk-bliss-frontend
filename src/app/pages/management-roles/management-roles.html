@@ -1,0 +1,14 @@
+<section class="roles-page" aria-labelledby="roles-title">
+  <div class="page-heading"><div><p class="eyebrow">ACCESS CONTROL</p><h1 id="roles-title">Roles &amp; permissions</h1><p class="subheading">These assignments are enforced by the API. Role definitions below are read-only in this version.</p></div><a class="outline-button" routerLink="/management/employees">Manage employee roles <span aria-hidden="true">→</span></a></div>
+  @if (loading()) { <section class="state-card" role="status">Loading role catalog…</section> }
+  @else if (errorMessage()) { <section class="state-card state-card--error" role="alert">{{ errorMessage() }}</section> }
+  @else if (!roles().length) { <section class="state-card">No roles were returned by the API.</section> }
+  @else {
+    <div class="role-grid">
+      @for (role of roles(); track role.name) {
+        <article class="role-card"><div class="role-top"><span class="role-seal" aria-hidden="true">{{ role.name.slice(0,1) }}</span><span class="permission-count">{{ role.permissions.length }} permissions</span></div><h2>{{ role.name }}</h2><p class="role-description">{{ role.description }}</p><div class="permission-list"><h3>Granted access</h3>@for (permission of role.permissions; track permission) { <span class="permission-chip">{{ permission }}</span> } @if (!role.permissions.length) { <p class="no-permissions">No permissions assigned.</p> }</div></article>
+      }
+    </div>
+  }
+  <div class="note"><strong>Role assignment:</strong> select a staff account in Employee Management. The API checks whether your account can assign employee or management roles.</div>
+</section>

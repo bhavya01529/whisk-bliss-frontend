@@ -1,0 +1,22 @@
+<section class="orders-page" aria-labelledby="orders-title">
+  <div class="page-heading"><div><p class="eyebrow">DAILY OPERATIONS</p><h1 id="orders-title">Order management</h1><p class="subheading">Review customer orders and update the statuses supported by the current API.</p></div><button class="refresh-button" type="button" (click)="chooseFilter(filter())" [disabled]="loading()">↻ Refresh</button></div>
+  <nav class="filter-bar" aria-label="Filter orders">@for (item of filters; track item) { <button type="button" [class.filter-active]="filter() === item" [attr.aria-pressed]="filter() === item" (click)="chooseFilter(item)">{{ item }}</button> }</nav>
+  @if (errorMessage()) { <p class="alert alert--error" role="alert">{{ errorMessage() }}</p> }
+  @if (successMessage()) { <p class="alert alert--success" role="status">{{ successMessage() }}</p> }
+  @if (loading()) { <div class="empty-state" role="status">Loading orders…</div> }
+  @else if (!orders().length) { <div class="empty-state"><span aria-hidden="true">◷</span><strong>No orders in this view.</strong><small>New customer orders will appear here when returned by the order API.</small></div> }
+  @else {
+    <div class="orders-list">
+      @for (order of orders(); track order.id) {
+        <article class="order-card">
+          <header class="order-heading"><div><p class="eyebrow">{{ order.orderNumber }}</p><h2>{{ order.customerName }}</h2><small>{{ order.createdAt | date: 'd MMM y, h:mm a' }}</small></div><span class="status-badge" [class]="'status-badge ' + statusClass(order.status)">{{ order.status }}</span></header>
+          <div class="order-body"><div class="order-items"><h3>Items</h3>@for (item of order.items; track item.id) { <div class="item-row"><span>{{ item.quantity }} × {{ item.itemName || 'Menu item' }}</span><strong>{{ item.lineTotal | currency: 'INR':'symbol':'1.2-2':'en-IN' }}</strong></div> }</div><div class="delivery-details"><h3>{{ order.fulfillmentType || 'Fulfilment' }}</h3><p>{{ order.address || 'No address supplied' }}</p>@if (order.deliveryInstructions) { <small>{{ order.deliveryInstructions }}</small> }</div></div>
+          <footer class="order-footer"><div class="order-total"><span>Subtotal {{ order.subtotal | currency: 'INR':'symbol':'1.2-2':'en-IN' }}</span><span>Tax {{ order.tax | currency: 'INR':'symbol':'1.2-2':'en-IN' }}</span><strong>Total {{ order.total | currency: 'INR':'symbol':'1.2-2':'en-IN' }}</strong></div>
+            @if (canUpdate()) { <div class="status-editor"><label [for]="'status-' + order.id">Update status</label><select [id]="'status-' + order.id" [(ngModel)]="draftStatuses[order.id]"><option>Pending</option><option>Confirmed</option><option>Cancelled</option></select><label [for]="'notes-' + order.id">Internal note</label><textarea [id]="'notes-' + order.id" rows="2" [(ngModel)]="draftNotes[order.id]"></textarea><button class="save-button" type="button" (click)="save(order)">Save status</button></div> }
+          </footer>
+        </article>
+      }
+    </div>
+  }
+  <p class="integration-note">The current order API supports Pending, Confirmed and Cancelled. Payment state and later production/delivery milestones are not exposed yet.</p>
+</section>

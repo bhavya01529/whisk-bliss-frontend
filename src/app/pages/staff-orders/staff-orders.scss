@@ -422,3 +422,18 @@
     width: 100%;
   }
 }
+
+/* Premium bakery theme overrides for the existing staff order workflow. */
+.orders-page { background: var(--cream); color: var(--ink); }
+.page-header h2 { color: var(--ink); font: 500 25px Georgia, 'Times New Roman', serif; }
+.page-header p, .meta, .info-text { color: var(--ink-soft); }
+.refresh-btn { border: 1px solid var(--chocolate); border-radius: 4px; background: var(--chocolate); }
+.order-card { border-color: var(--line); border-radius: 7px; background: var(--surface); box-shadow: 0 5px 20px rgb(66 43 30 / 5%); }
+.order-header { border-color: #eee7df; }
+.order-header h3, .customer-details h4, .order-items h4, .update-section h4 { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; }
+.order-header small, .customer-details p, .order-items p, .item-row { color: var(--ink-soft); }
+.pending { background: #f4ead5; color: #765a2c; }.confirmed { background: #e3eee4; color: #365b3b; }.cancelled { background: #f5e3df; color: #893a31; }
+.update-section select, .update-section textarea { border-color: var(--line); border-radius: 4px; background: #fffdf9; }
+.action-buttons button { border-radius: 4px; }.update-btn { background: var(--chocolate); }.delete-btn { background: #913d34; }
+.alert { border-radius: 4px; }.error { background: #faeeeb; color: #842f27; }.success { background: #edf5ed; color: #315e38; }
+.empty-message { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink-soft); }

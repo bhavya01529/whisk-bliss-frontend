@@ -44,6 +44,9 @@
 
               <div class="product-details">
                 <h3>{{ cartItem.product.name }}</h3>
+                @if (!cartItem.product.isAvailable || !cartItem.product.isActive) {
+                  <p class="form-error" role="status">Currently Unavailable. Remove this product to continue.</p>
+                }
                 <p class="unit-price">
                   {{ cartItem.product.basePrice | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}
                   each
@@ -65,6 +68,7 @@
                     <button
                       type="button"
                       [attr.aria-label]="'Increase quantity of ' + cartItem.product.name"
+                      [disabled]="!cartItem.product.isAvailable || !cartItem.product.isActive"
                       (click)="increaseQuantity(cartItem.product.id)"
                     >
                       +
@@ -114,6 +118,12 @@
         <section class="checkout-card" aria-labelledby="checkout-title">
           <h2 id="checkout-title">Delivery details</h2>
           <p class="account-note">Contact details are from your verified customer account.</p>
+          @if (catalogLoading()) {
+            <p role="status">Checking current product availability…</p>
+          }
+          @if (catalogError()) {
+            <p class="form-error" role="alert">{{ catalogError() }}</p>
+          }
 
           @if (profileLoading()) {
             <div class="profile-status" role="status">Loading your customer details…</div>
@@ -270,7 +280,7 @@
               <button
                 type="submit"
                 class="place-order-button"
-                [disabled]="submitting() || profileLoading()"
+                [disabled]="submitting() || profileLoading() || catalogLoading() || !!catalogError() || hasUnavailableProducts()"
               >
                 {{ submitting() ? 'Placing order…' : 'Place order' }}
               </button>

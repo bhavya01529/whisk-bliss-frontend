@@ -1,0 +1,51 @@
+<main class="home-page">
+  <header class="home-header">
+    <a class="brand" routerLink="/" aria-label="Whisk and Bliss home">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span>Whisk <em>&amp;</em> Bliss</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="nav-link" routerLink="/customer/register">Create account</a>
+      <a class="nav-cta" [routerLink]="menuHref()">{{ accountLabel() }}</a>
+    </nav>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">A LITTLE JOY, FRESH FROM OUR OVEN</p>
+      <h1 id="hero-title">Made with care.<br /><span>Shared with love.</span></h1>
+      <p class="hero-description">
+        Thoughtful bakes, comforting flavours and small moments worth slowing down for.
+        Find your next favourite at Whisk &amp; Bliss.
+      </p>
+      <div class="hero-actions">
+        <a class="primary-button" [routerLink]="menuHref()">Explore the menu <span aria-hidden="true">↗</span></a>
+        <a class="text-button" routerLink="/customer/register">Join our table</a>
+      </div>
+      <div class="hero-note"><span aria-hidden="true">✳</span> Baked fresh in small batches</div>
+    </div>
+    <div class="hero-art" role="img" aria-label="Illustrated chocolate layer cake with cream and berries">
+      <div class="art-sun"></div>
+      <div class="art-label">WHISK &amp; BLISS<br /><small>BAKERY · CAFÉ</small></div>
+      <div class="cake-plate"></div>
+      <div class="cake-base"><div class="cake-frosting"></div><div class="cake-berries">●　●　●</div></div>
+      <div class="art-caption">A little sweetness<br />for the everyday.</div>
+    </div>
+  </section>
+
+  <section class="promise-row" aria-label="Our bakery values">
+    <article><span class="promise-number">01</span><h2>Made fresh</h2><p>Small batches, baked with care.</p></article>
+    <article><span class="promise-number">02</span><h2>Made to share</h2><p>Good things are better together.</p></article>
+    <article><span class="promise-number">03</span><h2>Made for you</h2><p>Choose a treat for your moment.</p></article>
+  </section>
+
+  <section class="menu-teaser">
+    <div><p class="eyebrow">THE GOOD STUFF</p><h2>Something lovely is waiting.</h2></div>
+    <a class="outline-button" [routerLink]="menuHref()">Browse today’s menu <span aria-hidden="true">→</span></a>
+  </section>
+
+  <footer class="home-footer">
+    <span>© Whisk &amp; Bliss</span>
+    <span>Made for slow mornings and sweet celebrations.</span>
+  </footer>
+</main>

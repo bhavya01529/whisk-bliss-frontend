@@ -1,0 +1,86 @@
+<section class="dashboard-page" aria-labelledby="dashboard-title">
+  <div class="page-heading">
+    <div><p class="eyebrow">{{ role() }} WORKSPACE</p><h1 id="dashboard-title">Good day, {{ access()?.displayName }}.</h1><p class="subheading">A clear view of the café, based on the information available right now.</p></div>
+    <a class="date-chip" routerLink="/management/orders"><span class="date-mark" aria-hidden="true">◷</span> Review operations</a>
+  </div>
+
+  @if (!access()) {
+    <div class="panel muted-state" role="status">Loading your role and dashboard access…</div>
+  } @else {
+
+  <div class="metric-grid" [class.metric-grid--compact]="role() === 'HR'">
+    @for (metric of metrics(); track metric.label) {
+      <article class="metric-card" [class]="'metric-card metric-card--' + metric.tone">
+        <p>{{ metric.label }}</p><strong>{{ metric.value }}</strong><small>{{ metric.detail }}</small>
+      </article>
+    }
+  </div>
+
+  @if (role() === 'HR') {
+    <section class="panel employee-panel">
+      <div class="panel-heading"><div><p class="eyebrow">PEOPLE</p><h2>Team overview</h2></div><a routerLink="/management/employees">Open employee directory <span aria-hidden="true">→</span></a></div>
+      @if (employeeLoading()) { <p class="muted-state" role="status">Loading employee directory…</p> }
+      @else if (employeeError()) { <p class="error-state" role="alert">{{ employeeError() }}</p> }
+      @else if (employees().length === 0) { <p class="muted-state">No staff accounts were returned by the API.</p> }
+      @else {
+        <div class="people-list">
+          @for (person of employees().slice(0, 5); track person.id) {
+            <div class="person-row"><span class="person-avatar">{{ person.displayName.slice(0, 1).toUpperCase() }}</span><span class="person-name"><strong>{{ person.displayName }}</strong><small>{{ person.roleNames.join(' · ') || 'No role assigned' }}</small></span><span class="employee-status" [class.employee-status--off]="!person.isActive">{{ person.isActive ? 'Active' : 'Inactive' }}</span></div>
+          }
+        </div>
+      }
+    </section>
+  } @else {
+    <div class="analytics-grid">
+      <section class="panel chart-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ORDER ACTIVITY</p><h2>Last seven days</h2></div><span class="chart-key"><i></i> Orders</span></div>
+        @if (orderLoading()) { <p class="muted-state" role="status">Loading order activity…</p> }
+        @else if (orderError()) { <p class="error-state" role="alert">{{ orderError() }}</p> }
+        @else if (orders().length === 0) { <p class="muted-state">No orders were returned. The chart will fill as orders are recorded.</p> }
+        @else {
+          <div class="bar-chart" role="img" aria-label="Order counts for the last seven days">
+            @for (bar of weeklyOrderBars(); track $index) { <div class="bar-column"><span class="bar-count">{{ bar.count }}</span><div class="bar-track"><span class="bar-fill" [style.height.%]="bar.height"></span></div><small>{{ bar.label }}</small></div> }
+          </div>
+        }
+        <p class="chart-note">Order volume only. The API does not provide payment or settlement information for revenue reporting.</p>
+      </section>
+      <section class="panel status-panel">
+        <div class="panel-heading"><div><p class="eyebrow">LIVE OPERATIONS</p><h2>Order status</h2></div><a routerLink="/management/orders">View all</a></div>
+        @if (orderLoading()) { <p class="muted-state" role="status">Loading orders…</p> }
+        @else if (orderError()) { <p class="error-state" role="alert">{{ orderError() }}</p> }
+        @else if (orders().length === 0) { <p class="muted-state">There are no orders to summarize yet.</p> }
+        @else {
+          <div class="status-rows">
+            <div><span><i class="status-dot status-dot--pending"></i>Pending</span><strong>{{ pendingCount() }}</strong></div>
+            <div><span><i class="status-dot status-dot--confirmed"></i>Confirmed</span><strong>{{ confirmedCount() }}</strong></div>
+            <div><span><i class="status-dot status-dot--completed"></i>Completed / delivered</span><strong>{{ completedCount() }}</strong></div>
+            <div><span><i class="status-dot status-dot--cancelled"></i>Cancelled</span><strong>{{ cancelledCount() }}</strong></div>
+          </div>
+        }
+      </section>
+    </div>
+
+    <section class="panel recent-panel">
+      <div class="panel-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent orders</h2></div><a routerLink="/management/orders">Open order desk <span aria-hidden="true">→</span></a></div>
+      @if (orderLoading()) { <p class="muted-state" role="status">Loading recent orders…</p> }
+      @else if (orderError()) { <p class="error-state" role="alert">{{ orderError() }}</p> }
+      @else if (recentOrders().length === 0) { <p class="muted-state">No recent order records are available.</p> }
+      @else {
+        <div class="table-scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Amount</th><th>Status</th><th>Placed</th></tr></thead><tbody>
+          @for (order of recentOrders(); track order.id) { <tr><td class="order-number">{{ order.orderNumber }}</td><td>{{ order.customerName }}</td><td>{{ order.items.length }} product{{ order.items.length === 1 ? '' : 's' }}</td><td>{{ order.total | currency: 'INR':'symbol':'1.2-2':'en-IN' }}</td><td><span class="status-badge" [class]="'status-badge ' + statusClass(order.status)">{{ order.status }}</span></td><td>{{ order.createdAt | date: 'd MMM, h:mm a' }}</td></tr> }
+        </tbody></table></div>
+      }
+    </section>
+  }
+
+  @if (role() !== 'HR') {
+    <section class="integration-grid" aria-label="Additional operations modules">
+      <article><span class="module-icon" aria-hidden="true">✳</span><div><h2>Production</h2><p>Production task API not available</p></div><span class="module-state">NOT CONNECTED</span></article>
+      <article><span class="module-icon" aria-hidden="true">◌</span><div><h2>Inventory</h2><p>Stock and transaction API not available</p></div><span class="module-state">NOT CONNECTED</span></article>
+      <article><span class="module-icon" aria-hidden="true">↗</span><div><h2>Delivery</h2><p>Assignment and tracking API not available</p></div><span class="module-state">NOT CONNECTED</span></article>
+    </section>
+  }
+
+  <section class="integration-note"><span aria-hidden="true">✳</span><p><strong>Data integrity:</strong> {{ role() === 'CEO' ? 'Revenue, inventory, production, and delivery summaries are not shown until their APIs are available.' : role() === 'HR' ? 'Department fields and department management are not exposed by the current API.' : 'Production, inventory, and delivery summaries need their APIs before they can be displayed here.' }}</p></section>
+  }
+</section>

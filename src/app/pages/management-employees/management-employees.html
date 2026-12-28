@@ -1,0 +1,37 @@
+<section class="employees-page" aria-labelledby="employees-title">
+  <div class="page-heading"><div><p class="eyebrow">PEOPLE &amp; ACCESS</p><h1 id="employees-title">Employee management</h1><p class="subheading">Create staff accounts, review assigned roles and manage active status.</p></div><button class="primary-button" type="button" (click)="openCreate()">＋ Add employee</button></div>
+
+  @if (errorMessage()) { <p class="alert alert--error" role="alert">{{ errorMessage() }}</p> }
+  @if (successMessage()) { <p class="alert alert--success" role="status">{{ successMessage() }}</p> }
+
+  @if (formOpen()) {
+    <section class="form-panel" aria-labelledby="employee-form-title">
+      <div class="form-heading"><div><p class="eyebrow">STAFF ACCOUNT</p><h2 id="employee-form-title">{{ editing() ? 'Edit employee' : 'Add employee' }}</h2></div><button class="quiet-button" type="button" (click)="closeForm()">Close</button></div>
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="form-grid">
+          <label>Display name<input type="text" formControlName="displayName" autocomplete="name" />@if (form.controls.displayName.touched && form.controls.displayName.invalid) { <small>Enter a name with at least 2 characters.</small> }</label>
+          <label>Email<input type="email" formControlName="email" autocomplete="email" />@if (form.controls.email.touched && form.controls.email.invalid) { <small>Enter a valid email address.</small> }</label>
+          <label>Phone number<input type="tel" formControlName="phoneNumber" autocomplete="tel" /></label>
+          @if (!editing()) { <label>Temporary password<input type="password" formControlName="password" autocomplete="new-password" /><small>At least 10 characters. Share it with the employee securely.</small></label> }
+          @if (editing()) { <label class="active-check"><input type="checkbox" formControlName="isActive" /> Account active</label> }
+        </div>
+        <fieldset class="role-fieldset"><legend>Assign role</legend><p class="field-hint">Only roles your account can grant are listed here.</p><div class="role-options">
+          @for (role of roleOptions(); track role.name) { <label class="role-option"><input type="checkbox" [checked]="isRoleSelected(role.name)" (change)="toggleRole(role.name, $event)" /><span><strong>{{ role.name }}</strong><small>{{ role.description }}</small></span></label> }
+        </div></fieldset>
+        <div class="form-actions"><button class="primary-button" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : (editing() ? 'Save changes' : 'Create employee') }}</button><button class="quiet-button" type="button" (click)="closeForm()">Cancel</button></div>
+      </form>
+    </section>
+  }
+
+  <section class="directory-panel">
+    <div class="directory-heading"><div><p class="eyebrow">STAFF DIRECTORY</p><h2>Team members <span>{{ employees().length }}</span></h2></div><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" [value]="query()" (input)="updateQuery($event)" placeholder="Search name, ID or role" aria-label="Search employees" /></label></div>
+    @if (loading()) { <div class="empty-state" role="status">Loading staff accounts…</div> }
+    @else if (visibleEmployees().length === 0) { <div class="empty-state">{{ employees().length ? 'No employees match that search.' : 'No staff accounts were returned by the API.' }}</div> }
+    @else {
+      <div class="table-scroll"><table><thead><tr><th>Employee</th><th>Staff ID</th><th>Role</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        @for (employee of visibleEmployees(); track employee.id) { <tr><td><div class="employee-cell"><span class="avatar">{{ employee.displayName.slice(0, 1).toUpperCase() }}</span><span><strong>{{ employee.displayName }}</strong><small>{{ employee.email }}</small></span></div></td><td class="staff-id">{{ employee.staffId }}</td><td><div class="role-tags">@for (role of employee.roleNames; track role) { <span>{{ role }}</span> } @if (!employee.roleNames.length) { <span>No role</span> }</div></td><td>{{ employee.phoneNumber }}</td><td><span class="status-pill" [class.status-pill--off]="!employee.isActive">{{ employee.isActive ? 'Active' : 'Inactive' }}</span></td><td><div class="row-actions"><button class="action-link" type="button" [disabled]="!canEdit(employee)" (click)="openEdit(employee)">Edit</button><button class="action-link action-link--danger" type="button" [disabled]="!canEdit(employee) || !employee.isActive" (click)="deactivate(employee)">Deactivate</button></div></td></tr> }
+      </tbody></table></div>
+    }
+  </section>
+  <p class="privacy-note">Password hashes are never returned to this page. Staff account changes are checked again by the API.</p>
+</section>

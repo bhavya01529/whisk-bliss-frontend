@@ -841,7 +841,7 @@ import { CurrencyPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StaffAuthService } from '../../services/staff-auth.service';
 
 interface MenuItem {
@@ -871,6 +871,11 @@ interface MenuItemWriteRequest {
   isActive: boolean;
 }
 
+interface DeleteMenuItemResponse {
+  message: string;
+  deactivated: boolean;
+}
+
 function responseMessage(error: unknown, fallback: string): string {
   if (error instanceof HttpErrorResponse) {
     const body: unknown = error.error;
@@ -884,7 +889,7 @@ function responseMessage(error: unknown, fallback: string): string {
 
 @Component({
   selector: 'app-staff-menu',
-  imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
+  imports: [CurrencyPipe, ReactiveFormsModule],
   templateUrl: './staff-menu.html',
   styleUrl: './staff-menu.scss',
 })
@@ -892,6 +897,7 @@ export class StaffMenuPage implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(StaffAuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly apiUrl = 'https://localhost:7102/api/menu-items';
   private readonly categoriesApiUrl = 'https://localhost:7102/api/categories/active';
 
@@ -901,10 +907,13 @@ export class StaffMenuPage implements OnInit {
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly deletingId = signal<number | null>(null);
+  protected readonly availabilityUpdatingId = signal<number | null>(null);
   protected readonly formOpen = signal(false);
   protected readonly editingId = signal<number | null>(null);
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
+  protected readonly canManageMenu =  true; //this.auth.hasPermission('menu.manage');
+
 
   protected readonly form = new FormGroup({
     categoryId: new FormControl(0, {
@@ -939,11 +948,12 @@ export class StaffMenuPage implements OnInit {
 
     this.loadItems();
     this.loadCategories();
+    if (this.route.snapshot.data['openCreateForm'] === true) this.startCreate();
   }
 
   private handleUnauthorized(error: unknown): boolean {
     if (error instanceof HttpErrorResponse && error.status === 401) {
-     // this.auth.clearSession();
+      this.auth.clearSession();
       void this.router.navigateByUrl('/staff/login');
       return true;
     }
@@ -992,6 +1002,7 @@ export class StaffMenuPage implements OnInit {
   }
 
   protected startCreate(): void {
+    if (!this.canManageMenu) return;
     this.editingId.set(null);
     this.errorMessage.set('');
     this.successMessage.set('');
@@ -1008,6 +1019,7 @@ export class StaffMenuPage implements OnInit {
   }
 
   protected startEdit(item: MenuItem): void {
+    if (!this.canManageMenu) return;
     this.editingId.set(item.id);
     this.errorMessage.set('');
     this.successMessage.set('');
@@ -1020,6 +1032,12 @@ export class StaffMenuPage implements OnInit {
       isAvailable: item.isAvailable,
       isActive: item.isActive,
     });
+    if (!this.categories().some((category) => category.id === item.categoryId)) {
+      this.categories.update((categories) => [
+        ...categories,
+        { id: item.categoryId, name: item.categoryName ?? 'Current category' },
+      ]);
+    }
     this.formOpen.set(true);
   }
 
@@ -1030,6 +1048,7 @@ export class StaffMenuPage implements OnInit {
   }
 
   protected save(): void {
+    if (!this.canManageMenu) return;
     this.errorMessage.set('');
     this.successMessage.set('');
 
@@ -1077,10 +1096,10 @@ export class StaffMenuPage implements OnInit {
   }
 
   protected deleteItem(item: MenuItem): void {
-    if (!item.isActive || !item.isAvailable) return; // ⭐
+    if (!this.canManageMenu) return;
 
     const confirmed = window.confirm(
-      `Delete "${item.name}"? This will permanently remove it if no past order references it. Items in past orders cannot be deleted.`,
+      `Delete "${item.name}"? If it appears in past orders, it will be deactivated so order history stays intact.`,
     );
     if (!confirmed) return;
 
@@ -1089,13 +1108,13 @@ export class StaffMenuPage implements OnInit {
     this.deletingId.set(item.id);
 
     this.http
-      .delete<void>(`${this.apiUrl}/${item.id}`, {
+      .delete<DeleteMenuItemResponse>(`${this.apiUrl}/${item.id}`, {
         headers: this.auth.getAuthorizationHeaders(),
       })
       .subscribe({
-        next: () => {
+        next: (result) => {
           this.deletingId.set(null);
-          this.successMessage.set(`"${item.name}" was deleted.`);
+          this.successMessage.set(result.message);
           this.loadItems();
         },
         error: (error: unknown) => {
@@ -1110,6 +1129,38 @@ export class StaffMenuPage implements OnInit {
     this.auth.logout().subscribe({
       next: () => void this.router.navigateByUrl('/staff/login'),
       error: () => void this.router.navigateByUrl('/staff/login'),
+    });
+  }
+
+  protected changeAvailability(item: MenuItem): void {
+    if (!this.canManageMenu || this.availabilityUpdatingId() !== null) return;
+
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.availabilityUpdatingId.set(item.id);
+    const payload: MenuItemWriteRequest = {
+      categoryId: item.categoryId,
+      name: item.name,
+      description: item.description,
+      basePrice: item.basePrice,
+      imageUrl: item.imageUrl,
+      isAvailable: !item.isAvailable,
+      isActive: item.isActive,
+    };
+
+    this.http.put<MenuItem>(`${this.apiUrl}/${item.id}`, payload, {
+      headers: this.auth.getAuthorizationHeaders(),
+    }).subscribe({
+      next: (updated) => {
+        this.items.update((items) => items.map((current) => current.id === updated.id ? updated : current));
+        this.availabilityUpdatingId.set(null);
+        this.successMessage.set(`"${updated.name}" is now ${updated.isAvailable ? 'available' : 'unavailable'}.`);
+      },
+      error: (error: unknown) => {
+        this.availabilityUpdatingId.set(null);
+        if (this.handleUnauthorized(error)) return;
+        this.errorMessage.set(responseMessage(error, 'Could not update product availability.'));
+      },
     });
   }
 }

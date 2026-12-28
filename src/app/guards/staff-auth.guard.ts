@@ -6,7 +6,7 @@ export const staffAuthGuard: CanActivateFn = () => {
   const auth = inject(StaffAuthService);
   const router = inject(Router);
 
-  return auth.isLoggedIn()
-    ? true
-    : router.createUrlTree(['/staff/login']);
+  if (!auth.isStaffLoggedIn()) return router.createUrlTree(['/staff/login']);
+  if (auth.isManagementUser()) return router.createUrlTree(['/management/dashboard']);
+  return true;
 };
