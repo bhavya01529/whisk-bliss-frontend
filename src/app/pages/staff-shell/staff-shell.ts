@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { StaffAuthService } from '../../services/staff-auth.service';
+import { OrderNotifications } from '../Order-notifications/order-notifications';
 
 interface StaffLink {
   label: string;
@@ -19,7 +20,7 @@ const staffNavigation: StaffLink[] = [
 
 @Component({
   selector: 'app-staff-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, OrderNotifications],
   templateUrl: './staff-shell.html',
   styleUrl: './staff-shell.scss',
 })
@@ -28,6 +29,7 @@ export class StaffShellPage {
   private readonly router = inject(Router);
 
   protected readonly staff = this.auth.getCurrentStaff();
+   protected readonly canViewOrders = this.auth.hasPermission('orders.read'); // ⭐ ADDED
   protected readonly navOpen = signal(false);
   protected readonly links = computed(() =>
     staffNavigation.filter((link) =>

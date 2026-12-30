@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { StaffAuthService } from './staff-auth.service';
 
 export interface OrderOption {
@@ -44,6 +44,16 @@ export interface UpdateOrderRequest {
   notes: string;
 }
 
+export interface OrderNotification {
+  orderId: number;
+  orderNumber: string;
+  customerName: string;
+  total: number;
+  createdAt: string;
+}
+
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -53,6 +63,15 @@ export class OrdersService {
   private auth = inject(StaffAuthService);
 
   private apiUrl = 'https://localhost:7102/api/orders';
+
+  //Lets an already open orders page reload when a notification is clicked.
+  readonly notificationOpened$ = new Subject<void>();
+
+  getOrderNotifications(): Observable<OrderNotification[]> {
+    return this.http.get<OrderNotification[]>(`${this.apiUrl}/notifications`, {
+      headers: this.auth.getAuthorizationHeaders()
+    });
+  }
 
   getOrders(status?: string): Observable<OrderResponse[]> {
     let params = new HttpParams();

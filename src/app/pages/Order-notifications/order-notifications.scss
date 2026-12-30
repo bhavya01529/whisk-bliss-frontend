@@ -1,0 +1,21 @@
+/* ⭐ ADDED: this whole file is new */
+:host { position: relative; display: inline-flex; margin-left: auto; margin-right: 14px; }
+button { font: inherit; cursor: pointer; }
+.bell { position: relative; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--chocolate); }
+.bell svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.badge { position: absolute; top: -5px; right: -7px; min-width: 17px; padding: 0 4px; border-radius: 999px; background: #9b493d; color: white; font-size: 9px; font-weight: 700; line-height: 17px; }
+.panel, .toast { position: absolute; top: calc(100% + 10px); right: 0; z-index: 30; width: 320px; border: 1px solid var(--line); border-radius: 6px; background: #fffdf9; color: var(--chocolate); box-shadow: 0 12px 30px rgb(38 28 22 / 18%); text-align: left; }
+.toast { display: grid; gap: 3px; padding: 12px 14px; border-left: 4px solid #9b493d; font-size: 11px; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+h2 { margin: 0; font: 600 14px Georgia, serif; }
+ul { max-height: min(420px, 65vh); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+li { border-bottom: 1px solid var(--line); padding: 4px 14px 8px; }
+li.unread { background: #f2e9dd; }
+li.empty { padding: 16px 14px; font-size: 11px; }
+.entry { display: grid; gap: 3px; width: 100%; padding: 6px 0; border: 0; background: transparent; color: inherit; font-size: 11px; text-align: left; }
+small { color: var(--ink-soft); font-size: 9px; }
+.link { padding: 0; border: 0; background: transparent; color: var(--chocolate); font-size: 10px; text-decoration: underline; }
+@media (max-width: 600px) {
+  :host { position: static; }
+  .panel, .toast { position: fixed; top: calc(100% + 6px); right: 12px; left: 12px; width: auto; }
+}

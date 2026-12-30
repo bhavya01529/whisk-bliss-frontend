@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ManagementAccess, ManagementAccessService } from '../../services/management-access.service';
 import { StaffAuthService } from '../../services/staff-auth.service';
+import { OrderNotifications } from '../Order-notifications/order-notifications';
 
 interface NavigationItem {
   label: string;
@@ -26,7 +27,7 @@ const navigation: NavigationItem[] = [
 
 @Component({
   selector: 'app-management-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, OrderNotifications],
   templateUrl: './management-shell.html',
   styleUrl: './management-shell.scss',
 })

@@ -913,6 +913,9 @@ export class StaffMenuPage implements OnInit {
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
   protected readonly canManageMenu =  true; //this.auth.hasPermission('menu.manage');
+  protected readonly isAddPage = this.route.snapshot.data['openCreateForm'] === true; // ⭐ ADDED
+  protected readonly isManagementPage = this.route.snapshot.pathFromRoot // ⭐ ADDED
+    .some((snapshot) => snapshot.routeConfig?.path === 'management'); // ⭐ ADDED
 
 
   protected readonly form = new FormGroup({
@@ -946,9 +949,12 @@ export class StaffMenuPage implements OnInit {
       return;
     }
 
-    this.loadItems();
-    this.loadCategories();
-    if (this.route.snapshot.data['openCreateForm'] === true) this.startCreate();
+     this.loadCategories();
+    if (this.isAddPage) { // ⭐ CHANGED
+      this.startCreate(); // ⭐ CHANGED
+    } else { // ⭐ CHANGED
+      this.loadItems(); // ⭐ CHANGED
+    } // ⭐ CHANGED
   }
 
   private handleUnauthorized(error: unknown): boolean {
@@ -1041,7 +1047,17 @@ export class StaffMenuPage implements OnInit {
     this.formOpen.set(true);
   }
 
+  // protected cancelEdit(): void {
+  //   this.formOpen.set(false);
+  //   this.editingId.set(null);
+  //   this.errorMessage.set('');
+  // }
+
   protected cancelEdit(): void {
+    if (this.isAddPage) { // ⭐ ADDED
+      void this.router.navigateByUrl(this.isManagementPage ? '/management/products' : '/staff/menu'); // ⭐ ADDED
+      return; // ⭐ ADDED
+    } // ⭐ ADDED
     this.formOpen.set(false);
     this.editingId.set(null);
     this.errorMessage.set('');
@@ -1082,6 +1098,11 @@ export class StaffMenuPage implements OnInit {
     request.subscribe({
       next: () => {
         this.saving.set(false);
+        if (this.isAddPage) { // ⭐ ADDED
+          this.startCreate(); // Keep a blank form ready for the next item. // ⭐ ADDED
+          this.successMessage.set('Menu item created.'); // ⭐ ADDED
+          return; // ⭐ ADDED
+        } // ⭐ ADDED
         this.formOpen.set(false);
         this.editingId.set(null);
         this.successMessage.set(id === null ? 'Menu item created.' : 'Menu item updated.');

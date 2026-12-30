@@ -1,6 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef , inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'; // ⭐ CHANGED
 import { FormsModule } from '@angular/forms';
 import { ManagementAccessService } from '../../services/management-access.service';
 import { OrderResponse, OrdersService } from '../../services/orders-service';
@@ -15,6 +16,7 @@ type OrderFilter = 'All' | 'Pending' | 'Confirmed' | 'Cancelled';
 })
 export class ManagementOrdersPage implements OnInit {
   private readonly ordersService = inject(OrdersService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly accessService = inject(ManagementAccessService);
   protected readonly orders = signal<OrderResponse[]>([]);
   protected readonly loading = signal(true);
@@ -32,6 +34,9 @@ export class ManagementOrdersPage implements OnInit {
       error: () => this.errorMessage.set('Could not verify order permissions.'),
     });
     this.load();
+    this.ordersService.notificationOpened$
+       .pipe(takeUntilDestroyed(this.destroyRef))
+       .subscribe(() => this.load());
   }
 
   protected chooseFilter(filter: OrderFilter): void { this.filter.set(filter); this.load(); }

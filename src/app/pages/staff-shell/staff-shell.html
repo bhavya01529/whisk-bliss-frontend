@@ -38,6 +38,7 @@
     <header class="topbar">
       <button class="menu-toggle" type="button" (click)="toggleNav()" aria-label="Toggle navigation">☰</button>
       <span class="topbar-title">STAFF WORKSPACE</span>
+      @if (canViewOrders) { <app-order-notifications ordersUrl="/staff/orders" /> }
       <a class="topbar-profile" routerLink="/staff/profile">{{ staff?.displayName ?? 'Staff' }}</a>
     </header>
     <main class="page-content"><router-outlet /></main>
